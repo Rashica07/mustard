@@ -59,6 +59,7 @@ struct WordFile: Decodable { let codes, queries: [TypedCase]; let titles: [Title
     let turns = [ChatTurn(fromUser: true, text: "Look", files: [photo, notes]), ChatTurn(fromUser: false, text: "Seen"), ChatTurn(fromUser: false, text: ""), ChatTurn(fromUser: true, text: "More")]
     let g = try Gemini.body(model: "m", turns: turns, settings: ReplySettings(maxTokens: 100, thinking: "low"))
     #expect(g["store"] as? Bool == false && g["stream"] as? Bool == true)
+    #expect(g["system_instruction"] as? String == modelInstructions)
     let steps = try #require(g["input"] as? [[String: Any]])
     #expect(steps.map { $0["type"] as? String } == ["user_input", "model_output", "user_input"])
     #expect((steps[0]["content"] as? [[String: Any]])?.map { $0["type"] as? String } == ["image", "text", "text"])
@@ -67,9 +68,11 @@ struct WordFile: Decodable { let codes, queries: [TypedCase]; let titles: [Title
 
     let o = try OpenAI.body(model: "m", turns: turns, settings: ReplySettings(maxTokens: 100))
     let messages = try #require(o["messages"] as? [[String: Any]])
-    #expect(messages.map { $0["role"] as? String } == ["user", "assistant", "user"])
-    #expect((messages[0]["content"] as? [[String: Any]])?.count == 2)
-    #expect(messages[2]["content"] as? String == "More")
+    #expect(messages.map { $0["role"] as? String } == ["system", "user", "assistant", "user"])
+    // Every model is told who it is and what not to do, ahead of anything the person wrote.
+    #expect(messages[0]["content"] as? String == modelInstructions && modelInstructions.contains("You are Mustard"))
+    #expect((messages[1]["content"] as? [[String: Any]])?.count == 2)
+    #expect(messages[3]["content"] as? String == "More")
 
     let pdf = [ChatTurn(fromUser: true, text: "", files: [FilePart(name: "a.pdf", mime: "application/pdf", data: Data([37, 80, 0]))])]
     #expect(throws: ReplyError.cannotReadFile) { try OpenAI.body(model: "m", turns: pdf, settings: ReplySettings()) }

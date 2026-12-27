@@ -1,5 +1,6 @@
 package com.kiqa.mustard.core
 
+import com.kiqa.mustard.core.generated.MODEL_INSTRUCTIONS
 import java.util.Base64
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -107,7 +108,7 @@ object Gemini {
         }
         // Google keeps nothing: store is false on every request.
         return buildJsonObject {
-            put("model", model); put("input", input); put("store", false); put("stream", true)
+            put("model", model); put("system_instruction", MODEL_INSTRUCTIONS); put("input", input); put("store", false); put("stream", true)
             if (settings.maxTokens != null || settings.thinking != null) put("generation_config", buildJsonObject {
                 settings.maxTokens?.let { put("max_output_tokens", it) }
                 settings.thinking?.let { put("thinking_level", it) }
@@ -120,6 +121,7 @@ object Gemini {
 object OpenAI {
     fun body(model: String, turns: List<ChatTurn>, settings: ReplySettings): JsonObject {
         val messages = buildJsonArray {
+            add(buildJsonObject { put("role", "system"); put("content", MODEL_INSTRUCTIONS) })
             for (t in turns) {
                 val words = mutableListOf<String>()
                 val images = mutableListOf<JsonObject>()

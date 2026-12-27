@@ -186,6 +186,12 @@ def errors(lang):
     return {KOTLIN / "Errors.kt": "\n".join(L + [")", ""])}
 
 
+def instructions(lang):
+    text = load("instructions.json")["text"]
+    if lang == "swift": return {SWIFT / "Instructions.swift": "\n".join([f"// {WARN}", "", "/// Sent with every message, to every model.", f"public let modelInstructions = {qs(text)}", ""])}
+    return {KOTLIN / "Instructions.kt": "\n".join([f"// {WARN}", "@file:Suppress(\"MaxLineLength\")", "", "package com.kiqa.mustard.core.generated", "", "/** Sent with every message, to every model. */", f"const val MODEL_INSTRUCTIONS = {q(text)}", ""])}
+
+
 def services(lang):
     d = load("services.json")
     if lang == "swift":
@@ -214,7 +220,7 @@ def copies():
 if __name__ == "__main__":
     check = "--check" in sys.argv
     check_contrast()
-    text, files, stale = {**swift(), **kotlin(), **errors("swift"), **errors("kotlin"), **services("swift"), **services("kotlin"), **specs()}, copies(), []
+    text, files, stale = {**swift(), **kotlin(), **errors("swift"), **errors("kotlin"), **services("swift"), **services("kotlin"), **instructions("swift"), **instructions("kotlin"), **specs()}, copies(), []
     for path, body in text.items():
         if path.exists() and path.read_text() == body: continue
         stale.append(path)

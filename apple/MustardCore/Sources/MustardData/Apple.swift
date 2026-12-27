@@ -41,7 +41,8 @@ public struct AppleProvider: Provider {
             let segments = [Transcript.Segment.text(.init(content: try Self.words(turn)))]
             return turn.fromUser ? .prompt(.init(segments: segments)) : .response(.init(assetIDs: [], segments: segments))
           }
-          let session = LanguageModelSession(model: SystemLanguageModel.default, transcript: Transcript(entries: before))
+          let rules = Transcript.Entry.instructions(.init(segments: [.text(.init(content: modelInstructions))], toolDefinitions: []))
+          let session = LanguageModelSession(model: SystemLanguageModel.default, transcript: Transcript(entries: [rules] + before))
           var sent = ""
           // Each snapshot holds the whole answer so far; only what is new is passed on.
           for try await snapshot in session.streamResponse(to: try Self.words(last), options: GenerationOptions(maximumResponseTokens: settings.maxTokens)) {

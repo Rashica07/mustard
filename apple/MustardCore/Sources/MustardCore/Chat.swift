@@ -82,7 +82,7 @@ public enum Gemini {
       if !content.isEmpty { input.append(["type": t.fromUser ? "user_input" : "model_output", "content": content]) }
     }
     // Google keeps nothing: store is false on every request.
-    var body: [String: Any] = ["model": model, "input": input, "store": false, "stream": true]
+    var body: [String: Any] = ["model": model, "system_instruction": modelInstructions, "input": input, "store": false, "stream": true]
     var config: [String: Any] = [:]
     if let m = settings.maxTokens { config["max_output_tokens"] = m }
     if let t = settings.thinking { config["thinking_level"] = t }
@@ -94,7 +94,7 @@ public enum Gemini {
 /// The OpenAI shape, which OmniRoute speaks.
 public enum OpenAI {
   public static func body(model: String, turns: [ChatTurn], settings: ReplySettings, usage: Bool = true) throws -> [String: Any] {
-    var messages: [[String: Any]] = []
+    var messages: [[String: Any]] = [["role": "system", "content": modelInstructions]]
     for t in turns {
       var words: [String] = []
       var images: [[String: Any]] = []

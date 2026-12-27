@@ -15,4 +15,5 @@ public let errorCopies: [String: ErrorCopy] = [
   "AI-07": ErrorCopy(code: "AI-07", title: "That model is not available", body: "It was removed or renamed. Pick another one.", fix: "Choose a model", to: .models),
   "AI-08": ErrorCopy(code: "AI-08", title: "The model would not answer", body: "The provider blocked this reply. Change the message and try again.", fix: "Open Chat", to: .chat),
   "AI-09": ErrorCopy(code: "AI-09", title: "This model cannot read that file", body: "Remove the file, or pick a model that reads it.", fix: "Choose a model", to: .models),
+  "AI-10": ErrorCopy(code: "AI-10", title: "Payment is needed", body: "The service says your account needs credit for this model. Add credit with them, or pick another model or service.", fix: "Choose a model", to: .models),
 ]

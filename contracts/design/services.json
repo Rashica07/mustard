@@ -1,0 +1,14 @@
+{
+  "note": "AI services that speak the OpenAI chat format. url ends before /models and /chat/completions. publicList: the model list needs no key, so a key is only proven by the first reply.",
+  "notChat": "embed|guard|safety|detector|gliner|retriever|clip|riva|decision|decider|calibration|starcoder|rerank|ocr|tts|whisper|transcri|moderation|dall-e|sora|realtime|audio|image",
+  "services": [
+    { "id": "nvidia", "name": "NVIDIA", "url": "https://integrate.api.nvidia.com/v1", "key": "A key from build.nvidia.com", "prefer": "nemotron-3.5-lightning", "skip": "", "publicList": true },
+    { "id": "groq", "name": "Groq", "url": "https://api.groq.com/openai/v1", "key": "A key from console.groq.com", "prefer": "llama", "skip": "", "publicList": false },
+    { "id": "openrouter", "name": "OpenRouter", "url": "https://openrouter.ai/api/v1", "key": "A key from openrouter.ai", "prefer": ":free", "skip": "", "publicList": true },
+    { "id": "opencode", "name": "opencode", "url": "https://opencode.ai/inference/openai/v1", "key": "A key from opencode.ai", "prefer": "flash", "skip": "gpt|claude", "publicList": true },
+    { "id": "openai", "name": "OpenAI", "url": "https://api.openai.com/v1", "key": "A key from platform.openai.com", "prefer": "mini", "skip": "", "publicList": false },
+    { "id": "mistral", "name": "Mistral", "url": "https://api.mistral.ai/v1", "key": "A key from console.mistral.ai", "prefer": "small", "skip": "", "publicList": false },
+    { "id": "deepseek", "name": "DeepSeek", "url": "https://api.deepseek.com/v1", "key": "A key from platform.deepseek.com", "prefer": "chat", "skip": "", "publicList": false },
+    { "id": "other", "name": "Other service", "url": "", "key": "Its key, if it needs one", "prefer": "", "skip": "", "publicList": false }
+  ]
+}

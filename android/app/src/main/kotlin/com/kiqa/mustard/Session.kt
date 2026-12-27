@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.kiqa.mustard.core.*
 import com.kiqa.mustard.core.ai.*
 import com.kiqa.mustard.core.data.*
+import com.kiqa.mustard.core.generated.services
 import java.io.File
 import java.time.LocalDate
 import java.util.zip.ZipEntry
@@ -27,7 +28,7 @@ sealed interface Link { data object NotSetUp : Link; data object Checking : Link
 enum class SendResult { Sent, Nothing, NoModel }
 
 /** Where the real data is and where the AI is reached. Tests point both elsewhere. */
-data class Setup(val folder: String = "data", val secrets: String = "secrets", val gemini: String = GeminiProvider.ADDRESS)
+data class Setup(val folder: String = "data", val secrets: String = "secrets", val gemini: String = GeminiProvider.ADDRESS, val services: String? = null)
 
 /**
  * The real chats, models and keys behind the screens. One for the whole app, so that an answer keeps arriving while the
@@ -49,7 +50,9 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
     private val saving = mutableMapOf<String, Job>()
     private val jobs = mutableStateMapOf<String, Job>()
 
-    var link by mutableStateOf<Link>(Link.NotSetUp); private set
+    private val links = mutableStateMapOf<String, Link>()
+    /** The services that have what they need to be asked: "gemini" and the ids in contracts/design/services.json. */
+    var ready by mutableStateOf(setOf<String>()); private set
     var models by mutableStateOf(listOf<ModelInfo>()); private set
     var chosen by mutableStateOf<ModelChoice?>(null); private set
     /** Used for the next message only. */
@@ -60,7 +63,6 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
     var backups by mutableStateOf(listOf<BackupNote>()); private set
     /** A short word about the last thing that was done, shown where it was done. */
     var note by mutableStateOf("")
-    var hasKey by mutableStateOf(false); private set
     /** What the provider said about a failed answer, by message. In memory only. */
     val why = mutableStateMapOf<String, ReplyError>()
 
@@ -88,10 +90,11 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
     private fun load() {
         val s = store ?: return
         chosen = kept("model"); reply = kept("reply") ?: ReplySettings(); fallback = kept("fallback") ?: Fallback()
-        models = (kept<List<ModelInfo>>("models") ?: emptyList()).filter { it.choice.provider == "gemini" }
         texts.clear(); files.clear(); once = null
-        hasKey = secrets["gemini-key"] != null
-        link = if (!hasKey) Link.NotSetUp else if (models.isNotEmpty()) Link.Connected else Link.Checking
+        ready = ids.filter(::isSetUp).toSet()
+        models = (kept<List<ModelInfo>>("models") ?: emptyList()).filter { it.choice.provider in ready }
+        links.clear()
+        ready.forEach { id -> links[id] = if (models.any { it.choice.provider == id }) Link.Connected else Link.Checking }
         // The chat that was open last comes back.
         open = s.setting("open")?.takeIf { s.chat(it) != null }
         refresh()
@@ -170,14 +173,26 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
 
     // Sending
 
-    /** A backup made on the Mac may name a provider this phone does not have. Such a choice is passed over. */
-    private fun usable(c: ModelChoice?) = c?.takeIf { it.provider == "gemini" }
-    private val standard get() = usable(chosen) ?: (models.firstOrNull { "flash" in it.choice.model } ?: models.firstOrNull())?.choice
+    private val ids get() = listOf("gemini") + services.map { it.id }
+    private fun service(id: String) = services.firstOrNull { it.id == id }
+    fun serviceName(id: String) = if (id == "gemini") "Gemini" else service(id)?.name ?: id
+    fun link(id: String) = links[id] ?: Link.NotSetUp
+    private fun isSetUp(id: String) = if (id == "other") store?.setting("conn.other.url") != null else secrets["$id-key"] != null
+
+    /** A backup made on the Mac may name a service this phone has no key for. Such a choice is passed over. */
+    private fun usable(c: ModelChoice?) = c?.takeIf { it.provider in ready }
+    /** The model a newly connected service starts with. */
+    private fun preferred(id: String): ModelChoice? {
+        val mine = models.filter { it.choice.provider == id }
+        val want = if (id == "gemini") "flash-latest" else service(id)?.prefer.orEmpty()
+        return (mine.firstOrNull { want.isNotEmpty() && want in it.choice.model } ?: mine.firstOrNull { id == "gemini" && "flash" in it.choice.model } ?: mine.firstOrNull())?.choice
+    }
+    private val standard get() = usable(chosen) ?: ready.firstNotNullOfOrNull(::preferred)
     private fun chatChoice(id: String?) = chats.firstOrNull { it.chat.id == id }?.chat?.let { c -> usable(c.provider?.let { p -> c.model?.let { ModelChoice(p, it) } }) }
     /** Who answers in this chat: the one-off choice, then the chat's own, then the standard one. */
     val choice get() = once ?: chatChoice(open) ?: standard
     fun name(c: ModelChoice) = models.firstOrNull { it.choice == c }?.name ?: c.model
-    val connected get() = hasKey && choice != null
+    val connected get() = choice?.provider in ready
     val busy get() = open != null && open in jobs
     val anyBusy get() = jobs.isNotEmpty()
 
@@ -225,16 +240,19 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
         note = "What you write next starts a new branch here."
     }
 
+    private fun address(id: String) = setup.services?.let { "$it/keyed/v1" } ?: if (id == "other") store?.setting("conn.other.url").orEmpty() else service(id)!!.url
     private fun provider(name: String): Provider {
-        if (name != "gemini") throw ReplyError.noSuchModel
-        return GeminiProvider(secrets["gemini-key"] ?: throw ReplyError.badKey, setup.gemini)
+        if (name == "gemini") return GeminiProvider(secrets["gemini-key"] ?: throw ReplyError.badKey, setup.gemini)
+        val s = service(name) ?: throw ReplyError.noSuchModel
+        if (name !in ready) throw ReplyError.badKey
+        return OpenAIProvider(name, secrets["$name-key"], address(name), s.skip)
     }
 
     private fun start(turn: Turn, choice: ModelChoice) {
         val s = store ?: return
         val id = turn.chatId
         note = ""
-        val others = if (fallback.on) fallback.order.filter { it != choice && it.provider == "gemini" } else emptyList()
+        val others = if (fallback.on) fallback.order.filter { it != choice && it.provider in ready } else emptyList()
         val settings = reply
         val job = scope.launch(Dispatchers.Default, CoroutineStart.LAZY) {
             try { Replier(s, ::provider) { e, c -> log(e, c.model); scope.launch { why[turn.replyId] = e } }.answer(turn, listOf(choice) + others, settings) { m -> scope.launch { arrived(m) } } }
@@ -251,36 +269,52 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
 
     fun stop(chat: String? = open) { jobs[chat]?.cancel() }
 
-    // Provider
+    // Services
 
-    /** The key goes to the keystore and nowhere else. */
-    fun setKey(key: String?) {
-        val k = key?.trim()?.takeIf { it.isNotEmpty() }
-        try { secrets["gemini-key"] = k } catch (_: Exception) { note = "The phone did not take the key."; return }
-        hasKey = k != null
-        if (k != null) check() else {
-            models = emptyList(); keep("models", null); use(null); keep("fallback", null); fallback = Fallback(); link = Link.NotSetUp
-            attempt { it.solve("gemini") }; refresh()
-        }
+    /** The key goes to the keystore and nowhere else. A newly connected service becomes the one that answers. */
+    fun connect(id: String, key: String, url: String = "") {
+        val k = key.trim()
+        val address = url.trim().trimEnd('/')
+        if (if (id == "other") address.isEmpty() else k.isEmpty()) return
+        try { secrets["$id-key"] = k.ifEmpty { null } } catch (_: Exception) { note = "The phone did not take the key."; return }
+        if (id == "other") attempt { it.set("conn.other.url", address) }
+        ready = ready + id
+        check(id, makeStandard = true)
+    }
+
+    fun disconnect(id: String) {
+        try { secrets["$id-key"] = null } catch (_: Exception) { note = "The key could not be removed."; return }
+        if (id == "other") attempt { it.set("conn.other.url", null) }
+        ready = ready - id
+        links.remove(id)
+        models = models.filter { it.choice.provider != id }
+        keep("models", Json.encodeToString(ListSerializer(ModelInfo.serializer()), models))
+        setFallbackTo(fallback.copy(order = fallback.order.filter { it.provider != id }))
+        if (chosen?.provider == id) { chosen = null; use(standard) }
+        attempt { it.solve(id) }; refresh()
     }
 
     /** Asks which models there are. No chat text is sent. */
-    fun check() = scope.launch {
-        if (!hasKey) { link = Link.NotSetUp; return@launch }
-        link = Link.Checking
+    fun check(id: String, makeStandard: Boolean = false) = scope.launch {
+        if (id !in ready) { links.remove(id); return@launch }
+        links[id] = Link.Checking
         try {
-            models = withContext(Dispatchers.IO) { provider("gemini").models() }
+            val list = withContext(Dispatchers.IO) { provider(id).models() }
+            models = models.filter { it.choice.provider != id } + list
             keep("models", Json.encodeToString(ListSerializer(ModelInfo.serializer()), models))
-            link = Link.Connected
-            attempt { it.solve("gemini") }
-            if (chosen == null || models.none { it.choice == chosen }) { chosen = null; use(standard) }
+            links[id] = Link.Connected
+            attempt { it.solve(id) }
+            if (makeStandard && list.isNotEmpty()) {
+                use(preferred(id))
+                // The open chat follows too, also if a model was picked for it before.
+                open?.let { chat -> attempt { it.setModel(chat, null) } }
+            } else if (chosen == null || models.none { it.choice == chosen }) { chosen = null; use(standard) }
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) {
             val error = e as? ReplyError ?: ReplyError("AI-05", e.javaClass.simpleName)
             log(error, "(model list)")
-            val code = error.code
-            link = Link.Failed(code)
-            attempt { it.report(code, "gemini") }
+            links[id] = Link.Failed(error.code)
+            attempt { it.report(error.code, id) }
         }
         refresh()
     }
@@ -369,7 +403,7 @@ class Session(private val context: Context, val setup: Setup = Setup()) {
         halt(jobs.keys.toList())
         saving.values.forEach { it.cancel() }; saving.clear()
         attempt { it.deleteEverything() }
-        for (k in listOf("gemini-key", "recovery-code")) secrets[k] = null
+        for (k in ids.map { "$it-key" } + "recovery-code") secrets[k] = null
         prefs.edit().clear().apply(); backups = emptyList()
         File(context.cacheDir, setup.folder).deleteRecursively()
         load()

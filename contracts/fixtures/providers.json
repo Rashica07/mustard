@@ -15,6 +15,7 @@
     {"status": 404, "body": "model not found", "code": "AI-07"},
     {"status": 413, "body": "", "code": "AI-06"},
     {"status": 400, "body": "The input token count exceeds the maximum", "code": "AI-06"},
+    {"status": 402, "body": "payment required", "code": "AI-10"},
     {"status": 429, "body": "", "code": "AI-04"},
     {"status": 500, "body": "", "code": "AI-05"},
     {"status": 400, "body": "bad request", "code": "AI-05"}

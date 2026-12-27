@@ -47,6 +47,7 @@ import com.kiqa.mustard.core.generated.Route
 import com.kiqa.mustard.core.generated.Tokens
 import com.kiqa.mustard.core.generated.copy
 import com.kiqa.mustard.core.generated.errorCopies
+import com.kiqa.mustard.core.generated.services
 import kotlinx.coroutines.launch
 
 // The parts of the screens that work on real data. The design preview keeps its own sample versions.
@@ -71,7 +72,7 @@ import kotlinx.coroutines.launch
         val on = m.choice == chosen
         if (i > 0) Hairline(Modifier.padding(horizontal = 16.dp))
         Row(Modifier.fillMaxWidth().selectable(on, role = Role.RadioButton) { pick(m.choice) }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            Radio(on); Words(m.name, m.choice.model, Modifier.weight(1f))
+            Radio(on); Words(m.name, if (m.name == m.choice.model) "" else m.choice.model, Modifier.weight(1f))
         }
     }
 }
@@ -87,34 +88,57 @@ import kotlinx.coroutines.launch
     }
 }
 
-@Composable fun LiveModels(app: AppModel) {
+/** One AI service: what it is, whether it is connected, and the field for its key. */
+@Composable private fun ServiceCard(app: AppModel, id: String, about: String, keyHint: String, publicList: Boolean = false, title: Boolean = true) {
     val look = LocalLook.current
     val session = app.session
     var key by remember { mutableStateOf("") }
-    if (session.note.isNotEmpty()) T(session.note, medium = true)
+    var address by remember { mutableStateOf("") }
+    val name = session.serviceName(id)
     Column(Modifier.fillMaxWidth().panel().padding(16.dp), Arrangement.spacedBy(12.dp)) {
-        T("Gemini", Type.title, heading = true)
-        val link = session.link
-        val status = when (link) { Link.NotSetUp -> "Not connected"; Link.Checking -> "Saved, not checked"; Link.Connected -> "Connected"; is Link.Failed -> "${errorCopies[link.code]?.title ?: "It did not answer"} (${link.code})" }
+        if (title) T(name, Type.title, heading = true)
+        val link = session.link(id)
+        val status = when (link) { Link.NotSetUp -> "Not connected"; Link.Checking -> "Saved, not checked"; Link.Connected -> if (publicList) "Key saved, tried when you send" else "Connected"; is Link.Failed -> "${errorCopies[link.code]?.title ?: "It did not answer"} (${link.code})" }
         Row(Modifier.semantics(mergeDescendants = true) { }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { LitPixel(on = link == Link.Connected); T(status, Type.small, medium = true) }
-        T("Google's free models, directly. What you write goes to Google. On the free tier, do not send personal information. Mustard asks Google not to keep your chats.", Type.small, look.soft)
-        if (session.hasKey) {
+        T(about, Type.small, look.soft)
+        if (id in session.ready) {
             EvenGrid(listOf(false, true), listOf(2, 1), 140.dp) { remove, m ->
-                if (remove) ActionButton("Remove key", kind = Kind.danger, modifier = m) { session.setKey(null) } else ActionButton("Check again", Icon.retry, modifier = m) { session.check() }
+                if (remove) ActionButton("Remove key", kind = Kind.danger, modifier = m, label = "Remove the $name key") { session.disconnect(id) } else ActionButton("Check again", Icon.retry, modifier = m, label = "Check $name again") { session.check(id) }
             }
         } else {
-            Field("Paste your Gemini key", key, secret = true) { key = it }
-            ActionButton("Save", Icon.check, Kind.primary, Modifier.fillMaxWidth(), enabled = key.isNotBlank()) { session.setKey(key); key = "" }
-            T("A free key comes from aistudio.google.com. It is kept encrypted on this phone and goes only to Google.", Type.caption, look.faint)
+            if (id == "other") Field("Address, ending in /v1", address) { address = it }
+            Field("Paste your $name key", key, secret = true) { key = it }
+            ActionButton("Save", Icon.check, Kind.primary, Modifier.fillMaxWidth(), enabled = if (id == "other") address.isNotBlank() else key.isNotBlank(), label = "Save the $name key") { session.connect(id, key, address); key = ""; address = "" }
+            T("$keyHint. It is kept encrypted on this phone and goes only to that service.", Type.caption, look.faint)
+        }
+    }
+}
+
+private fun about(name: String) = "What you write goes to $name. On a free plan, do not send personal information."
+
+@Composable fun LiveModels(app: AppModel) {
+    val look = LocalLook.current
+    val session = app.session
+    var adding by rememberSaveable { mutableStateOf("") }
+    if (session.note.isNotEmpty()) T(session.note, medium = true)
+    ServiceCard(app, "gemini", "Google's free models, directly. What you write goes to Google. On the free tier, do not send personal information. Mustard asks Google not to keep your chats.", "A free key comes from aistudio.google.com")
+    services.filter { it.id in session.ready }.forEach { ServiceCard(app, it.id, about(it.name), it.keyHint, it.publicList) }
+    val rest = services.filter { it.id !in session.ready }
+    if (rest.isNotEmpty()) Section("Add a service", "Tap one") {
+        rest.forEach { s ->
+            Row(Modifier.fillMaxWidth().panel().clickable(role = Role.Button) { adding = if (adding == s.id) "" else s.id }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                PixelIcon(Icon.plus, look.soft); T(s.name, medium = true, modifier = Modifier.weight(1f)); PixelIcon(if (adding == s.id) Icon.down else Icon.next, look.faint, size = 14.dp)
+            }
+            if (adding == s.id) ServiceCard(app, s.id, about(s.name), s.keyHint, s.publicList, title = false)
         }
     }
     T("OmniRoute runs on your Mac. The phone can reach it once the always-on computer is set up, in Phase 5.", Type.small, look.soft)
     if (session.models.isEmpty()) return
-    Section("Gemini models", "Your text leaves this phone") { ModelRows(session.models, session.choice) { session.use(it) } }
+    session.models.groupBy { it.choice.provider }.forEach { (id, rows) -> Section("${session.serviceName(id)} models", "Your text leaves this phone") { ModelRows(rows, session.choice) { session.use(it) } } }
     Section("How it answers", "For every chat") {
         T("Longest answer", Type.small, look.soft)
         Choice("Longest answer", listOf<Pair<Int?, String>>(null to "Model's own", 1024 to "Short", 4096 to "Medium", 16384 to "Long"), session.reply.maxTokens) { session.changeReply(session.reply.copy(maxTokens = it)) }
-        T("Thinking before answering", Type.small, look.soft)
+        T("Thinking before answering, Gemini only", Type.small, look.soft)
         Choice("Thinking", listOf<Pair<String?, String>>(null to "Model's own", "low" to "Less", "high" to "More"), session.reply.thinking) { session.changeReply(session.reply.copy(thinking = it)) }
     }
     Section("If a model does not answer", if (session.fallback.on) "Tries the next one" else "Stops and tells you") {
@@ -132,8 +156,8 @@ import kotlinx.coroutines.launch
     val look = LocalLook.current
     val session = app.session
     var asking by rememberSaveable { mutableStateOf(false) }
-    val goes = if (session.hasKey) "Google" else "Nobody"
-    Flows(listOf(ShareRow(Icon.chat, "Chats", "This phone, encrypted", goes), ShareRow(Icon.document, "Added files", "This phone, encrypted", goes), ShareRow(Icon.lock, "Your key", "Encrypted on this phone", if (session.hasKey) "Google only" else "Nobody"), ShareRow(Icon.activity, "Statistics", "Not collected", "Nobody")))
+    val goes = session.ready.joinToString { if (it == "gemini") "Google" else session.serviceName(it) }.ifEmpty { "Nobody" }
+    Flows(listOf(ShareRow(Icon.chat, "Chats", "This phone, encrypted", goes), ShareRow(Icon.document, "Added files", "This phone, encrypted", goes), ShareRow(Icon.lock, "Your keys", "Encrypted on this phone", if (session.ready.isEmpty()) "Nobody" else "Only their own service"), ShareRow(Icon.activity, "Statistics", "Not collected", "Nobody")))
     T("A chat is sent only when you press Send, to the model shown beside the box. Nothing is sent in the background.", Type.small, look.soft)
     val files = session.sentFiles()
     if (files.isNotEmpty()) Section("Files you sent", "${files.size}") {
@@ -142,7 +166,7 @@ import kotlinx.coroutines.launch
     Section("Delete") {
         val n = session.counts()
         Column(Modifier.fillMaxWidth().panel().padding(16.dp), Arrangement.spacedBy(14.dp)) {
-            Words("Delete everything", if (asking) "${n.chats} chats, ${n.messages} messages, ${n.files} files, your key and the recovery code. This cannot be undone." else "Chats, files, key and settings on this phone. Backups you saved are yours and stay.")
+            Words("Delete everything", if (asking) "${n.chats} chats, ${n.messages} messages, ${n.files} files, your keys and the recovery code. This cannot be undone." else "Chats, files, keys and settings on this phone. Backups you saved are yours and stay.")
             if (asking) EvenGrid(listOf(false, true), listOf(2, 1), 140.dp) { yes, m ->
                 if (yes) ActionButton("Yes, delete", Icon.trash, Kind.danger, m) { asking = false; session.deleteEverything { app.change { AppSettings() }; app.open(Route.welcome) } }
                 else ActionButton("Keep them", modifier = m) { asking = false }

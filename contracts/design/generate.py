@@ -186,6 +186,17 @@ def errors(lang):
     return {KOTLIN / "Errors.kt": "\n".join(L + [")", ""])}
 
 
+def services(lang):
+    d = load("services.json")
+    if lang == "swift":
+        L = [f"// {WARN}", "", "/// An AI service that speaks the OpenAI chat format.", "public struct Service: Sendable, Identifiable {", "  public let id, name, url, keyHint, prefer, skip: String", "  public let publicList: Bool", "}", "", f"public let notChatModels = {qs(d['notChat'])}", "", "public let services: [Service] = ["]
+        L += [f"  Service(id: {qs(s['id'])}, name: {qs(s['name'])}, url: {qs(s['url'])}, keyHint: {qs(s['key'])}, prefer: {qs(s['prefer'])}, skip: {qs(s['skip'])}, publicList: {str(s['publicList']).lower()})," for s in d["services"]]
+        return {SWIFT / "Services.swift": "\n".join(L + ["]", ""])}
+    L = [f"// {WARN}", "@file:Suppress(\"MaxLineLength\")", "", "package com.kiqa.mustard.core.generated", "", "/** An AI service that speaks the OpenAI chat format. */", "data class Service(val id: String, val name: String, val url: String, val keyHint: String, val prefer: String, val skip: String, val publicList: Boolean)", "", f"const val NOT_CHAT_MODELS = {q(d['notChat'])}", "", "val services: List<Service> = listOf("]
+    L += [f"    Service({q(s['id'])}, {q(s['name'])}, {q(s['url'])}, {q(s['key'])}, {q(s['prefer'])}, {q(s['skip'])}, {str(s['publicList']).lower()})," for s in d["services"]]
+    return {KOTLIN / "Services.kt": "\n".join(L + [")", ""])}
+
+
 def copies():
     out = {}
     for f in sorted(DB.glob("*.sql")):
@@ -203,7 +214,7 @@ def copies():
 if __name__ == "__main__":
     check = "--check" in sys.argv
     check_contrast()
-    text, files, stale = {**swift(), **kotlin(), **errors("swift"), **errors("kotlin"), **specs()}, copies(), []
+    text, files, stale = {**swift(), **kotlin(), **errors("swift"), **errors("kotlin"), **services("swift"), **services("kotlin"), **specs()}, copies(), []
     for path, body in text.items():
         if path.exists() and path.read_text() == body: continue
         stale.append(path)

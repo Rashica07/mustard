@@ -46,6 +46,23 @@ class ReplyTest {
         }
     }
 
+    @Test fun anyOpenAiStyleServiceWorksWithItsKey() {
+        val keyed = "$base/keyed/v1"
+        fun with(key: String?, store: Store) = Replier(store, { OpenAIProvider("nvidia", key, keyed) })
+        val models = runBlocking { OpenAIProvider("nvidia", "test-key", keyed).models() }
+        assertTrue(models.any { it.choice == ModelChoice("nvidia", "maker/echo") })
+        assertTrue(models.none { "embed" in it.name }, models.toString())
+        val store = newStore()
+        store.attach("new", "list.txt", "text/plain", "seeds".toByteArray())
+        val m = ask(store, "maker/echo", "Water the tomatoes", with("test-key", store), listOf(ModelChoice("nvidia", "maker/echo")))
+        assertEquals(ReplyState.done, m.state)
+        assertTrue("seeds" in m.body && "Water the tomatoes" in m.body, m.body)
+        val wrong = newStore()
+        assertEquals("AI-02", ask(wrong, "maker/echo", replier = with("nope", wrong), choices = listOf(ModelChoice("nvidia", "maker/echo"))).error)
+        val pay = newStore()
+        assertEquals("AI-10", ask(pay, "maker/pay", replier = with("test-key", pay), choices = listOf(ModelChoice("nvidia", "maker/pay"))).error)
+    }
+
     @Test fun aFailureSaysWhyWithoutPuttingWordsInTheLog() {
         var why: ReplyError? = null
         val store = newStore()

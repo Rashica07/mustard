@@ -2,6 +2,7 @@ package com.kiqa.mustard.core.ai
 
 import com.kiqa.mustard.core.*
 import com.kiqa.mustard.core.data.*
+import com.kiqa.mustard.core.generated.NOT_CHAT_MODELS
 import java.net.HttpURLConnection
 import java.net.URI
 import kotlin.coroutines.cancellation.CancellationException
@@ -22,21 +23,19 @@ interface Provider {
     suspend fun reply(model: String, turns: List<ChatTurn>, settings: ReplySettings, event: (ReplyEvent) -> Unit)
 }
 
-class GeminiProvider(private val key: String, private val base: String = ADDRESS) : Provider {
-    companion object {
-        const val ADDRESS = "https://generativelanguage.googleapis.com"
-        /** Speech, pictures, video and search-index models do not chat. */
-        private val notForChat = listOf("embedding", "tts", "image", "live", "audio", "transcribe", "veo", "imagen", "aqa", "robotics")
-    }
+/** What every service needs: a safe connection, stopping, and reading a reply line by line. */
+abstract class HttpProvider(private val base: String) : Provider {
+    /** Puts the key on the request. */
+    protected abstract fun HttpURLConnection.authorise()
 
     /** Encrypted, or an address on this device. No redirect is followed, so the key cannot be carried to another host. */
     private fun connect(path: String): HttpURLConnection {
-        val uri = URI(base.trimEnd('/') + path)
+        val uri = runCatching { URI(base.trimEnd('/') + path) }.getOrNull() ?: throw ReplyError.unreachable
         val local = uri.host in listOf("127.0.0.1", "localhost", "[::1]")
         if (uri.scheme != "https" && !(uri.scheme == "http" && local)) throw ReplyError.unreachable
         return (uri.toURL().openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false; useCaches = false; connectTimeout = 20_000; readTimeout = 90_000
-            setRequestProperty("x-goog-api-key", key)
+            authorise()
         }
     }
 
@@ -50,25 +49,18 @@ class GeminiProvider(private val key: String, private val base: String = ADDRESS
 
     private fun failure(c: HttpURLConnection, status: Int) = ReplyError.http(status, runCatching { c.errorStream?.use { String(it.readNBytes(8000)) } }.getOrNull() ?: "")
 
-    override suspend fun models(): List<ModelInfo> = using({ connect("/v1beta/models?pageSize=1000") }) { c ->
+    protected suspend fun json(path: String): JsonObject = using({ connect(path) }) { c ->
         val text = try {
             val status = c.responseCode
             if (status !in 200..299) throw failure(c, status)
             c.inputStream.use { it.readBytes().decodeToString() }
         } catch (e: ReplyError) { throw e } catch (e: Exception) { throw ReplyError("AI-01", e.javaClass.simpleName) }
-        val j = runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: throw ReplyError.providerTrouble
-        j.list("models").orEmpty().mapNotNull { m ->
-            m as? JsonObject ?: return@mapNotNull null
-            val full = m.text("name") ?: return@mapNotNull null
-            if (m.list("supportedGenerationMethods").orEmpty().none { it.toString() == "\"generateContent\"" }) return@mapNotNull null
-            val id = full.removePrefix("models/")
-            if (!id.startsWith("gemini") || notForChat.any { it in id }) null else ModelInfo(ModelChoice("gemini", id), m.text("displayName") ?: id, images = true, documents = true)
-        }
+        runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: throw ReplyError.providerTrouble
     }
 
-    override suspend fun reply(model: String, turns: List<ChatTurn>, settings: ReplySettings, event: (ReplyEvent) -> Unit) {
-        val body = Gemini.body(model, turns, settings).toString().encodeToByteArray()
-        using({ connect("/v1beta/interactions") }) { c ->
+    protected suspend fun stream(path: String, request: JsonObject, reader: ReplyReader, event: (ReplyEvent) -> Unit) {
+        val body = request.toString().encodeToByteArray()
+        using({ connect(path) }) { c ->
             var started = false
             try {
                 c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("Content-Type", "application/json")
@@ -78,13 +70,47 @@ class GeminiProvider(private val key: String, private val base: String = ADDRESS
                 val status = c.responseCode
                 started = true
                 if (status !in 200..299) throw failure(c, status)
-                val reader = ReplyReader()
                 // Whole lines are decoded, so a letter split between two packets arrives whole.
                 c.inputStream.bufferedReader(Charsets.UTF_8).use { lines -> while (true) reader.read(lines.readLine() ?: break).forEach(event) }
             } catch (e: ReplyError) { throw e }
             catch (e: java.io.IOException) { throw ReplyError(if (started) "AI-03" else "AI-01", e.javaClass.simpleName) }
         }
     }
+}
+
+class GeminiProvider(private val key: String, base: String = ADDRESS) : HttpProvider(base) {
+    companion object {
+        const val ADDRESS = "https://generativelanguage.googleapis.com"
+        /** Speech, pictures, video and search-index models do not chat. */
+        private val notForChat = listOf("embedding", "tts", "image", "live", "audio", "transcribe", "veo", "imagen", "aqa", "robotics")
+    }
+
+    override fun HttpURLConnection.authorise() = setRequestProperty("x-goog-api-key", key)
+
+    override suspend fun models(): List<ModelInfo> = json("/v1beta/models?pageSize=1000").list("models").orEmpty().mapNotNull { m ->
+        m as? JsonObject ?: return@mapNotNull null
+        val full = m.text("name") ?: return@mapNotNull null
+        if (m.list("supportedGenerationMethods").orEmpty().none { it.toString() == "\"generateContent\"" }) return@mapNotNull null
+        val id = full.removePrefix("models/")
+        if (!id.startsWith("gemini") || notForChat.any { it in id }) null else ModelInfo(ModelChoice("gemini", id), m.text("displayName") ?: id, images = true, documents = true)
+    }
+
+    override suspend fun reply(model: String, turns: List<ChatTurn>, settings: ReplySettings, event: (ReplyEvent) -> Unit) =
+        stream("/v1beta/interactions", Gemini.body(model, turns, settings), ReplyReader(), event)
+}
+
+/** Any service that speaks the OpenAI chat format. [base] ends before /models and /chat/completions. */
+class OpenAIProvider(private val id: String, private val key: String?, base: String, private val skip: String = "") : HttpProvider(base) {
+    override fun HttpURLConnection.authorise() { if (!key.isNullOrEmpty()) setRequestProperty("Authorization", "Bearer $key") }
+
+    override suspend fun models(): List<ModelInfo> {
+        val left = Regex(listOf(NOT_CHAT_MODELS, skip).filter { it.isNotEmpty() }.joinToString("|"), RegexOption.IGNORE_CASE)
+        return json("/models").list("data").orEmpty().mapNotNull { (it as? JsonObject)?.text("id") }
+            .filterNot { left.containsMatchIn(it) }.sorted().map { ModelInfo(ModelChoice(id, it), it.substringAfterLast('/'), images = true, documents = false) }
+    }
+
+    override suspend fun reply(model: String, turns: List<ChatTurn>, settings: ReplySettings, event: (ReplyEvent) -> Unit) =
+        stream("/chat/completions", OpenAI.body(model, turns, settings), ReplyReader(openai = true), event)
 }
 
 /** Fills an empty answer as the reply arrives, saving as it goes so that a quit loses nothing. */
@@ -110,6 +136,7 @@ class Replier(private val store: Store, private val provider: (String) -> Provid
                     reply = when (e) {
                         is ReplyEvent.Text -> reply.copy(body = reply.body + e.text)
                         is ReplyEvent.Usage -> reply.copy(inputTokens = e.input, outputTokens = e.output)
+                        is ReplyEvent.Cite -> reply.copy(sources = reply.sources + Source(e.title, e.url))
                         ReplyEvent.Finished -> reply.also { finished = true }
                     }
                     if (System.nanoTime() - saved >= saveEvery) { store.save(reply); onChange(reply); saved = System.nanoTime() }

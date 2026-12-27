@@ -156,7 +156,7 @@ private fun status(app: AppModel, s: Samples?, short: Boolean) = if (app.preview
     val session = app.session
     var asking by rememberSaveable { mutableStateOf(false) }
     val sent = session.messages.sumOf { it.files.size }.let { if (it == 0) "None" else if (it == 1) "1 file" else "$it files" }
-    val goes = if (session.connected) "What you write, this chat and its files go to Google." else "Nowhere. No AI is connected, so nothing leaves this phone."
+    val goes = if (session.connected) "What you write, this chat and its files go to ${session.choice!!.provider.let { if (it == "gemini") "Google" else session.serviceName(it) }}." else "Nowhere. No AI is connected, so nothing leaves this phone."
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(16.dp)) {
         T("For this chat only", Type.small, look.faint)
         listOf(Triple(Icon.projects, "Project", s?.chatProject ?: "None"), Triple(Icon.document, "Files", s?.chatFiles ?: sent), Triple(Icon.memory, "Memory", "Off"), Triple(Icon.globe, "Web", "Off")).forEach { (icon, name, value) ->

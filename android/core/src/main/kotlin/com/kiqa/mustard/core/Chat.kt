@@ -14,7 +14,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 // How Mustard talks to an AI, without any networking: what is sent and how the reply is read.
-// Both apps follow the same rules, checked by contracts/fixtures. The phone speaks to Gemini only.
+// Both apps follow the same rules, checked by contracts/fixtures.
 
 class FilePart(val name: String, val mime: String, val data: ByteArray) {
     val isImage get() = mime.startsWith("image/")
@@ -35,6 +35,7 @@ class ChatTurn(val fromUser: Boolean, val text: String, val files: List<FilePart
 sealed interface ReplyEvent {
     data class Text(val text: String) : ReplyEvent
     data class Usage(val input: Int?, val output: Int?) : ReplyEvent
+    data class Cite(val title: String, val url: String) : ReplyEvent
     /** The provider said the answer is complete. A reply that ends without it was cut off. */
     data object Finished : ReplyEvent
 }
@@ -70,6 +71,7 @@ class ReplyError(val code: String, val detail: String = "", val said: String = "
             val code = when {
                 "api key" in words || "api_key" in words -> "AI-02"
                 status == 401 || status == 403 -> "AI-02"
+                status == 402 -> "AI-10"
                 status == 404 -> "AI-07"
                 status == 413 -> "AI-06"
                 status == 429 -> "AI-04"
@@ -114,8 +116,33 @@ object Gemini {
     }
 }
 
+/** The OpenAI chat format, which most AI services speak. */
+object OpenAI {
+    fun body(model: String, turns: List<ChatTurn>, settings: ReplySettings): JsonObject {
+        val messages = buildJsonArray {
+            for (t in turns) {
+                val words = mutableListOf<String>()
+                val images = mutableListOf<JsonObject>()
+                for (f in t.files) {
+                    if (f.isImage) images += buildJsonObject { put("type", "image_url"); put("image_url", buildJsonObject { put("url", "data:${f.mime};base64,${Base64.getEncoder().encodeToString(f.data)}") }) }
+                    else words += f.asText ?: throw ReplyError.cannotReadFile
+                }
+                if (t.text.isNotEmpty()) words += t.text
+                val text = words.joinToString("\n\n")
+                if (text.isEmpty() && images.isEmpty()) continue
+                add(buildJsonObject {
+                    put("role", if (t.fromUser) "user" else "assistant")
+                    if (images.isEmpty()) put("content", text)
+                    else put("content", buildJsonArray { images.forEach { add(it) }; if (text.isNotEmpty()) add(buildJsonObject { put("type", "text"); put("text", text) }) })
+                })
+            }
+        }
+        return buildJsonObject { put("model", model); put("messages", messages); put("stream", true); settings.maxTokens?.let { put("max_tokens", it) } }
+    }
+}
+
 /** Reads a streamed reply one line at a time. Blank lines are not needed. */
-class ReplyReader {
+class ReplyReader(private val openai: Boolean = false) {
     private var event = ""
     private var finished = false
 
@@ -125,6 +152,7 @@ class ReplyReader {
         val data = line.drop(5).trim()
         if (data == "[DONE]") return finish()
         val j = runCatching { Json.parseToJsonElement(data) as JsonObject }.getOrNull() ?: throw ReplyError.cutOff
+        if (openai) return chat(j)
         val kind = j.text("event_type") ?: event
         if (kind == "error" || "error" in j) {
             val e = j.obj("error")
@@ -140,6 +168,25 @@ class ReplyReader {
         done.text("status")?.let { if (it == "failed" || it == "cancelled") throw ReplyError("AI-05", "status $it") }
         val usage = done.obj("usage")?.let { listOf(ReplyEvent.Usage(it.number("total_input_tokens"), it.number("total_output_tokens"))) } ?: emptyList()
         return usage + finish()
+    }
+
+    private fun chat(j: JsonObject): List<ReplyEvent> {
+        j.obj("error")?.let { e -> throw ReplyError.http(e.number("code") ?: 500, JsonObject(mapOf("error" to e)).toString()) }
+        val out = mutableListOf<ReplyEvent>()
+        var done = false
+        val choice = j.list("choices")?.firstOrNull() as? JsonObject
+        if (choice != null) {
+            val delta = choice.obj("delta")
+            delta?.text("content")?.takeIf { it.isNotEmpty() }?.let { out += ReplyEvent.Text(it) }
+            delta?.list("annotations")?.forEach { a ->
+                val cite = (a as? JsonObject)?.obj("url_citation")
+                val url = cite?.text("url")
+                if (url != null) out += ReplyEvent.Cite(cite.text("title") ?: url, url)
+            }
+            choice.text("finish_reason")?.let { if (it == "content_filter") throw ReplyError.refused; done = true }
+        }
+        j.obj("usage")?.let { out += ReplyEvent.Usage(it.number("prompt_tokens"), it.number("completion_tokens")) }
+        return if (done) out + finish() else out
     }
 
     private fun finish(): List<ReplyEvent> = if (finished) emptyList() else listOf<ReplyEvent>(ReplyEvent.Finished).also { finished = true }

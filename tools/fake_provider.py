@@ -3,14 +3,14 @@
 
 usage: tools/fake_provider.py [port]     prints the port it listens on
 
-The model name picks what happens: echo, slow, cut, broken, limit, down, anything else is "no such model".
-The key "test-key" is the only one Gemini accepts. GET /last returns what was asked last.
+The model name picks what happens: echo, slow, cut, broken, limit, down, pay, anything else is "no such model".
+The key "test-key" is the only one Gemini accepts, and the only one the /keyed/v1 addresses (any OpenAI-style service) accept. GET /last returns what was asked last.
 """
 import json, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LAST = {}
-MODELS = ["echo", "slow", "cut", "broken", "limit", "down"]
+MODELS = ["echo", "slow", "cut", "broken", "limit", "down", "pay"]
 
 
 def said(body, shape):
@@ -40,6 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             rows = [{"name": "models/gemini-" + m, "displayName": "Stand-in " + m, "supportedGenerationMethods": ["generateContent"]} for m in MODELS]
             rows.append({"name": "models/gemini-embedding-1", "displayName": "Not for chat", "supportedGenerationMethods": ["embedContent"]})
             return self.send(200, {"models": rows})
+        if path == "/keyed/v1/models": return self.send(200, {"object": "list", "data": [{"id": "maker/" + m} for m in MODELS] + [{"id": "maker/text-embed-1"}]})
         if path == "/v1/models": return self.send(200, {"object": "list", "data": [{"id": "free/" + m} for m in MODELS]})
         self.send(404, {"error": {"message": "not found"}})
 
@@ -48,10 +49,14 @@ class Handler(BaseHTTPRequestHandler):
         LAST.clear(); LAST.update(path=self.path, headers={k.lower(): v for k, v in self.headers.items()}, body=body)
         if self.path == "/v1beta/interactions": shape = "gemini"
         elif self.path == "/v1/chat/completions": shape = "openai"
+        elif self.path == "/keyed/v1/chat/completions":
+            if self.headers.get("Authorization") != "Bearer test-key": return self.send(401, {"error": {"message": "Unauthorized"}})
+            shape = "openai"
         else: return self.send(404, {"error": {"message": "not found"}})
         if shape == "gemini" and self.headers.get("x-goog-api-key") != "test-key": return self.send(400, {"error": {"code": 400, "message": "API key not valid."}})
-        model = body["model"].replace("gemini-", "").replace("free/", "")
+        model = body["model"].replace("gemini-", "").replace("free/", "").replace("maker/", "")
         if model == "limit": return self.send(429, {"error": {"code": 429, "message": "Too many requests"}})
+        if model == "pay": return self.send(402, {"error": {"code": "payment_required", "message": "Add credit to go on."}})
         if model == "down": return self.send(503, {"error": {"code": 503, "message": "Unavailable"}})
         if model not in MODELS: return self.send(404, {"error": {"code": 404, "message": "model not found"}})
 

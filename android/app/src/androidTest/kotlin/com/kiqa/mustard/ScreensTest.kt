@@ -55,9 +55,9 @@ class ScreensTest {
 
     /** Each test has its own chats and key, and talks to the stand-in server that tools/android_tests.sh forwards. */
     private fun fresh() {
-        (context.applicationContext as MustardApp).session = Session(context, Setup(folder = "test-${System.nanoTime()}", secrets = "test-secrets", gemini = "http://127.0.0.1:8765"))
+        (context.applicationContext as MustardApp).session = Session(context, Setup(folder = "test-${System.nanoTime()}", secrets = "test-secrets", gemini = "http://127.0.0.1:8765", services = "http://127.0.0.1:8765"))
     }
-    @Before fun ownData() { context.getSharedPreferences("test-secrets", Context.MODE_PRIVATE).edit().remove("gemini-key").remove("recovery-code").commit(); context.getSharedPreferences("test-secrets-notes", Context.MODE_PRIVATE).edit().clear().commit(); fresh() }
+    @Before fun ownData() { context.getSharedPreferences("test-secrets", Context.MODE_PRIVATE).edit().remove("gemini-key").remove("nvidia-key").remove("recovery-code").commit(); context.getSharedPreferences("test-secrets-notes", Context.MODE_PRIVATE).edit().clear().commit(); fresh() }
     /** A picture of the screen as it is, kept in the test app's own folder for tools/android_tests.sh to fetch. */
     private fun shot(name: String) {
         ui.waitForIdle()
@@ -162,7 +162,7 @@ class ScreensTest {
     /** The whole path a person takes, against the stand-in: key, send, stream, stop, failure, search, delete, backup and restore. */
     @Test fun aChatWorksFromTheKeyToTheRestore() {
         open(Route.chat)
-        model { it.session.setKey("test-key") }
+        model { it.session.connect("gemini", "test-key") }
         until("the key connects") { it.session.connected }
         model { it.session.use(ModelChoice("gemini", "gemini-echo")) }
         ui.onNode(hasSetTextAction()).performTextInput("Water the tomatoes")
@@ -236,13 +236,33 @@ class ScreensTest {
             for (secret in listOf("Water the tomatoes", "test-key", "SQLite format", code.replace("-", ""))) assertTrue("$secret can be read in ${f.name}", secret !in raw)
         }
         model { it.session.deleteEverything() }
-        until("everything is gone") { it.session.chats.isEmpty() && !it.session.hasKey }
+        until("everything is gone") { it.session.chats.isEmpty() && it.session.ready.isEmpty() }
+    }
+
+    /** Connecting another service from the Models screen, then chatting with it. */
+    @Test fun anotherServiceIsAddedByPastingItsKey() {
+        open(Route.models)
+        ui.onNodeWithText("NVIDIA").performScrollTo().performClick()
+        assertEquals("the card for a new service", "", check("models/adding").joinToString("\n"))
+        ui.onNodeWithContentDescription("Paste your NVIDIA key").performScrollTo().performTextInput("test-key")
+        ui.onNodeWithContentDescription("Save the NVIDIA key").performScrollTo().performClick()
+        until("connected and chosen") { it.session.connected && it.session.choice?.provider == "nvidia" }
+        assertTrue(model { it.session.models.none { m -> "embed" in m.choice.model } })
+        model { it.session.use(ModelChoice("nvidia", "maker/echo")) }
+        model { it.open(Route.chat) }
+        ui.onNode(hasSetTextAction()).performTextInput("Water the tomatoes")
+        ui.onNodeWithContentDescription("Send").performClick()
+        until("the reply arrives") { it.session.messages.lastOrNull()?.state == ReplyState.done }
+        assertEquals("You said: Water the tomatoes 🌿 done.", model { it.session.messages.last().body })
+        model { it.draft = "buy it"; it.session.use(ModelChoice("nvidia", "maker/pay")); it.session.send() }
+        until("payment is asked for") { it.session.messages.lastOrNull()?.state == ReplyState.failed }
+        ui.onNodeWithText("Payment is needed").assertExists()
     }
 
     /** What was typed and what had arrived are both there after the app is started again. */
     @Test fun aHalfAnswerAndADraftSurviveARestart() {
         open(Route.chat)
-        model { it.session.setKey("test-key") }
+        model { it.session.connect("gemini", "test-key") }
         until("connected") { it.session.connected }
         model { it.session.use(ModelChoice("gemini", "gemini-slow")); it.draft = "count"; it.session.send() }
         until("words arrive") { it.session.messages.lastOrNull()?.body?.contains("word3") == true }

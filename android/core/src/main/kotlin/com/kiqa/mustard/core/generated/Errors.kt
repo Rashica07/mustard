@@ -15,4 +15,5 @@ val errorCopies: Map<String, ErrorCopy> = mapOf(
     "AI-07" to ErrorCopy("AI-07", "That model is not available", "It was removed or renamed. Pick another one.", "Choose a model", Route.models),
     "AI-08" to ErrorCopy("AI-08", "The model would not answer", "The provider blocked this reply. Change the message and try again.", "Open Chat", Route.chat),
     "AI-09" to ErrorCopy("AI-09", "This model cannot read that file", "Remove the file, or pick a model that reads it.", "Choose a model", Route.models),
+    "AI-10" to ErrorCopy("AI-10", "Payment is needed", "The service says your account needs credit for this model. Add credit with them, or pick another model or service.", "Choose a model", Route.models),
 )

@@ -12,19 +12,22 @@ class ChatTest {
     private fun JsonElement.orNull() = if (this is JsonNull) null else jsonPrimitive.content
 
     @Test fun recordedRepliesAreReadAsOnTheMac() {
-        val cases = json("providers.json").getValue("cases").jsonArray.map { it.jsonObject }.filter { it.str("shape") == "gemini" }
-        assertEquals(4, cases.size)
+        val cases = json("providers.json").getValue("cases").jsonArray.map { it.jsonObject }
+        assertEquals(7, cases.size)
         for (c in cases) {
-            val reader = ReplyReader()
+            val reader = ReplyReader(openai = c.str("shape") == "openai")
+            var sources = 0
             var text = ""; var input = 0; var output = 0; var finished = false; var error = ""
             try {
                 for (line in File(fixtures, "providers/${c.str("file")}.txt").readLines()) for (e in reader.read(line)) when (e) {
                     is ReplyEvent.Text -> text += e.text
                     is ReplyEvent.Usage -> { input = e.input ?: 0; output = e.output ?: 0 }
                     ReplyEvent.Finished -> finished = true
+                    is ReplyEvent.Cite -> sources++
                 }
             } catch (e: ReplyError) { error = e.code }
             val name = c.str("file")
+            assertEquals(c.getValue("sources").jsonPrimitive.int, sources, name)
             assertEquals(c.str("text"), text, name); assertEquals(c.str("error"), error, name)
             assertEquals(c.getValue("finished").jsonPrimitive.boolean, finished, name)
             assertEquals(c.getValue("input").jsonPrimitive.int to c.getValue("output").jsonPrimitive.int, input to output, name)

@@ -1,0 +1,17 @@
+name: Idea
+description: Something you would like Mustard to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes: { label: What you want to do, description: The problem first, then your idea for it. }
+    validations: { required: true }
+  - type: dropdown
+    id: app
+    attributes: { label: Which app, options: [Mac, Android, Both] }
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I would like to build this myself

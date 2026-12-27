@@ -1,0 +1,26 @@
+{
+  "note": "'on' lists what is true right now. The orb shows one state. An open microphone always wins, because it must never be hidden.",
+  "cases": [
+    { "on": [], "expect": "idle" },
+    { "on": ["thinking"], "expect": "thinking" },
+    { "on": ["working", "thinking"], "expect": "working" },
+    { "on": ["speaking", "working"], "expect": "speaking" },
+    { "on": ["interrupted", "speaking"], "expect": "interrupted" },
+    { "on": ["error", "interrupted", "working"], "expect": "error" },
+    { "on": ["listening", "error"], "expect": "listening" },
+    { "on": ["offline"], "expect": "offline" },
+    { "on": ["offline", "working"], "expect": "working" },
+    { "on": ["offline", "listening"], "expect": "listening" },
+    { "on": ["offline", "error"], "expect": "error" }
+  ],
+  "fps": [
+    { "state": "idle", "visible": true, "still": false, "saver": false, "expect": 12 },
+    { "state": "listening", "visible": true, "still": false, "saver": false, "expect": 60 },
+    { "state": "listening", "visible": true, "still": false, "saver": true, "expect": 30 },
+    { "state": "thinking", "visible": true, "still": false, "saver": true, "expect": 15 },
+    { "state": "idle", "visible": true, "still": false, "saver": true, "expect": 6 },
+    { "state": "speaking", "visible": false, "still": false, "saver": false, "expect": 0 },
+    { "state": "speaking", "visible": true, "still": true, "saver": false, "expect": 0 },
+    { "state": "offline", "visible": true, "still": false, "saver": false, "expect": 0 }
+  ]
+}

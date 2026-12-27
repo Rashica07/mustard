@@ -1,0 +1,238 @@
+{
+  "note": "Rules both apps share for recovery codes, search words, chat titles and Markdown.",
+  "codes": [
+    {
+      "typed": "abcd-efgh-jkmn-pqrs-tvwx-yz01",
+      "expect": "ABCDEFGHJKMNPQRSTVWXYZ01"
+    },
+    {
+      "typed": " oil1 2345 6789 ABCD EFGH JKMN ",
+      "expect": "011123456789ABCDEFGHJKMN"
+    },
+    {
+      "typed": "ABCD-EFGH",
+      "expect": null
+    },
+    {
+      "typed": "UBCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "expect": null
+    }
+  ],
+  "queries": [
+    {
+      "typed": "",
+      "expect": null
+    },
+    {
+      "typed": " -\"' ",
+      "expect": null
+    },
+    {
+      "typed": "perché NOT",
+      "expect": "\"perché\"* \"NOT\"*"
+    },
+    {
+      "typed": "a\"b OR c*",
+      "expect": "\"a\"* \"b\"* \"OR\"* \"c\"*"
+    }
+  ],
+  "titles": [
+    {
+      "message": "Water the tomatoes\nand the basil",
+      "expect": "Water the tomatoes"
+    },
+    {
+      "message": "How much heat does the greenhouse need to stay above five degrees in January",
+      "expect": "How much heat does the greenhouse need to stay…"
+    }
+  ],
+  "markdown": [
+    {
+      "text": "# Plan\n\nWater **daily**.\nMorning is best.\n\n- sun\n- soil\n1. dig\n2) plant\n> be patient",
+      "blocks": [
+        [
+          "heading",
+          "Plan",
+          ""
+        ],
+        [
+          "text",
+          "Water **daily**.\nMorning is best.",
+          ""
+        ],
+        [
+          "list",
+          "sun\nsoil",
+          ""
+        ],
+        [
+          "number",
+          "dig",
+          "1"
+        ],
+        [
+          "number",
+          "plant",
+          "2"
+        ],
+        [
+          "quote",
+          "be patient",
+          ""
+        ]
+      ]
+    },
+    {
+      "text": "Run this:\n```python\nprint(1)\n\n# not a heading\n```\nDone.",
+      "blocks": [
+        [
+          "text",
+          "Run this:",
+          ""
+        ],
+        [
+          "code",
+          "print(1)\n\n# not a heading",
+          "python"
+        ],
+        [
+          "text",
+          "Done.",
+          ""
+        ]
+      ]
+    },
+    {
+      "text": "```\nstill arriving",
+      "blocks": [
+        [
+          "code",
+          "still arriving",
+          ""
+        ]
+      ]
+    }
+  ],
+  "highlight": [
+    {
+      "line": "area = 38  # m2",
+      "language": "python",
+      "pieces": [
+        [
+          "area",
+          "word"
+        ],
+        [
+          " = ",
+          "mark"
+        ],
+        [
+          "38",
+          "value"
+        ],
+        [
+          "  ",
+          "mark"
+        ],
+        [
+          "# m2",
+          "comment"
+        ]
+      ]
+    },
+    {
+      "line": "let s = \"a // b\" // c",
+      "language": "swift",
+      "pieces": [
+        [
+          "let",
+          "keyword"
+        ],
+        [
+          " ",
+          "mark"
+        ],
+        [
+          "s",
+          "word"
+        ],
+        [
+          " = ",
+          "mark"
+        ],
+        [
+          "\"a // b\"",
+          "value"
+        ],
+        [
+          " ",
+          "mark"
+        ],
+        [
+          "// c",
+          "comment"
+        ]
+      ]
+    },
+    {
+      "line": "x_1 -- it's 2.5",
+      "language": "text",
+      "pieces": [
+        [
+          "x_1",
+          "word"
+        ],
+        [
+          " -- ",
+          "mark"
+        ],
+        [
+          "it",
+          "word"
+        ],
+        [
+          "'",
+          "mark"
+        ],
+        [
+          "s",
+          "word"
+        ],
+        [
+          " ",
+          "mark"
+        ],
+        [
+          "2.5",
+          "value"
+        ]
+      ]
+    },
+    {
+      "line": "SELECT 'a\\'b' -- x",
+      "language": "sql",
+      "pieces": [
+        [
+          "SELECT",
+          "keyword"
+        ],
+        [
+          " ",
+          "mark"
+        ],
+        [
+          "'a\\'b'",
+          "value"
+        ],
+        [
+          " ",
+          "mark"
+        ],
+        [
+          "-- x",
+          "comment"
+        ]
+      ]
+    }
+  ]
+}

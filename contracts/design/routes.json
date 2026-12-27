@@ -1,0 +1,24 @@
+{
+  "note": "The 17 screens from the specification, plus Goals, which was added after looking at Muse. 'Conversations' is the live chat, 'Conversation history' is the list of chats. The orb is on every screen, exactly once: large on 'hero' screens, in the header on 'header' screens, in the sidebar or top bar on the rest.",
+  "tabs": ["home", "chat", "projects", "memory"],
+  "routes": [
+    { "id": "home",          "title": "Home",              "spec": "Home",                   "icon": "home",     "group": "main",    "orb": "hero",    "key": "1", "phase": 2 },
+    { "id": "chat",          "title": "Chat",              "spec": "Conversations",          "icon": "chat",     "group": "main",    "orb": "header",  "key": "2", "phase": 2 },
+    { "id": "voice",         "title": "Voice",             "spec": "Voice interaction",      "icon": "voice",    "group": "main",    "orb": "hero",    "key": "3", "phase": 3 },
+    { "id": "search",        "title": "Search",            "spec": "Search",                 "icon": "search",   "group": "main",    "orb": "bar",     "key": "f", "phase": 2 },
+    { "id": "projects",      "title": "Projects",          "spec": "Project workspaces",     "icon": "projects", "group": "library", "orb": "bar",     "key": "4", "phase": 4 },
+    { "id": "goals",         "title": "Goals",             "spec": "Not in the spec",        "icon": "goals",    "group": "library", "orb": "bar",     "key": "",  "phase": 4 },
+    { "id": "memory",        "title": "Memory",            "spec": "Memory centre",          "icon": "memory",   "group": "library", "orb": "bar",     "key": "5", "phase": 4 },
+    { "id": "history",       "title": "History",           "spec": "Conversation history",   "icon": "history",  "group": "library", "orb": "bar",     "key": "6", "phase": 2 },
+    { "id": "activity",      "title": "Activity",          "spec": "Agent activity",         "icon": "activity", "group": "agent",   "orb": "bar",     "key": "7", "phase": 6 },
+    { "id": "tools",         "title": "Tools",             "spec": "Tools and integrations", "icon": "tools",    "group": "agent",   "orb": "bar",     "key": "8", "phase": 6 },
+    { "id": "notifications", "title": "Notifications",     "spec": "Notifications",          "icon": "bell",     "group": "agent",   "orb": "bar",     "key": "9", "phase": 6 },
+    { "id": "settings",      "title": "Settings",          "spec": "Settings",               "icon": "settings", "group": "system",  "orb": "bar",     "key": ",", "phase": 1 },
+    { "id": "models",        "title": "Models",            "spec": "Model selector",         "icon": "models",   "group": "system",  "orb": "bar",     "key": "",  "phase": 2 },
+    { "id": "privacy",       "title": "Privacy",           "spec": "Privacy centre",         "icon": "privacy",  "group": "system",  "orb": "bar",     "key": "",  "phase": 2 },
+    { "id": "transfer",      "title": "Import and export", "spec": "Import/export",          "icon": "transfer", "group": "system",  "orb": "bar",     "key": "",  "phase": 2 },
+    { "id": "backup",        "title": "Backup",            "spec": "Backup and recovery",    "icon": "backup",   "group": "system",  "orb": "bar",     "key": "",  "phase": 2 },
+    { "id": "problems",      "title": "Problems",          "spec": "Error centre",           "icon": "problems", "group": "system",  "orb": "bar",     "key": "",  "phase": 2 },
+    { "id": "welcome",       "title": "Welcome",           "spec": "Onboarding",             "icon": "welcome",  "group": "none",    "orb": "hero",    "key": "",  "phase": 1 }
+  ]
+}

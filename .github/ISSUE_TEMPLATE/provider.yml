@@ -1,0 +1,23 @@
+name: New AI service
+description: Ask for, or offer to add, support for an AI service
+labels: [ai-provider, enhancement]
+body:
+  - type: input
+    id: name
+    attributes: { label: Service, placeholder: Groq }
+    validations: { required: true }
+  - type: input
+    id: docs
+    attributes: { label: Link to its API documentation }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes:
+      label: How it works
+      description: "Request and reply format, streaming, what it costs, what it does with your data. An example request is welcome with the key replaced by YOUR_KEY."
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I would like to add it myself

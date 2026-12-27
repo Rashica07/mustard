@@ -1,0 +1,26 @@
+event: interaction.created
+data: {"interaction":{"id":"i1","status":"in_progress"}}
+
+event: step.start
+data: {"index":0,"step":{"type":"thought"}}
+
+event: step.delta
+data: {"index":0,"delta":{"type":"thought_summary","text":"not shown"}}
+
+event: step.start
+data: {"index":1,"step":{"type":"model_output"}}
+
+event: step.delta
+data: {"index":1,"delta":{"type":"text","text":"Basil likes "}}
+
+event: step.delta
+data: {"index":1,"delta":{"type":"text","text":"sun 🌿 and è caldo."}}
+
+event: step.stop
+data: {"index":1}
+
+event: interaction.completed
+data: {"interaction":{"id":"i1","status":"completed","usage":{"total_tokens":20,"total_input_tokens":9,"total_output_tokens":11}}}
+
+event: done
+data: [DONE]

@@ -1,0 +1,30 @@
+{
+  "note": "Both apps must give 'expect' for every case.",
+  "cases": [
+    { "name": "last day of autumn", "date": "2026-11-30", "region": "IT", "expect": "autumn" },
+    { "name": "first day of winter", "date": "2026-12-01", "region": "IT", "expect": "winter" },
+    { "name": "day before Christmas styling", "date": "2026-12-07", "region": "AL", "expect": "winter" },
+    { "name": "Christmas styling starts", "date": "2026-12-08", "region": "AL", "expect": "christmas" },
+    { "name": "between the years", "date": "2026-12-31", "region": "IT", "expect": "christmas" },
+    { "name": "New Year's Day", "date": "2027-01-01", "region": "IT", "expect": "christmas" },
+    { "name": "Epiphany is the last day", "date": "2027-01-06", "region": "IT", "expect": "christmas" },
+    { "name": "back to winter", "date": "2027-01-07", "region": "IT", "expect": "winter" },
+    { "name": "Christmas switched off", "date": "2026-12-25", "region": "IT", "christmas": false, "expect": "winter" },
+    { "name": "leap day is still winter", "date": "2028-02-29", "region": "IT", "expect": "winter" },
+    { "name": "first day of spring", "date": "2027-03-01", "region": "IT", "expect": "spring" },
+    { "name": "summer", "date": "2027-07-15", "region": "IT", "expect": "summer" },
+    { "name": "first day of autumn", "date": "2027-09-01", "region": "IT", "expect": "autumn" },
+    { "name": "astronomical calendar holds spring back", "date": "2027-03-19", "region": "IT", "calendar": "astronomical", "expect": "winter" },
+    { "name": "astronomical spring", "date": "2027-03-20", "region": "IT", "calendar": "astronomical", "expect": "spring" },
+    { "name": "astronomical winter crosses New Year", "date": "2027-01-20", "region": "IT", "calendar": "astronomical", "expect": "winter" },
+    { "name": "Australia in July", "date": "2027-07-15", "region": "AU", "expect": "winter" },
+    { "name": "Australia in January after Christmas", "date": "2027-01-20", "region": "AU", "expect": "summer" },
+    { "name": "Christmas in Australia", "date": "2026-12-25", "region": "AU", "expect": "christmas" },
+    { "name": "Christmas off in Australia is summer", "date": "2026-12-25", "region": "AU", "christmas": false, "expect": "summer" },
+    { "name": "hemisphere set by hand beats the region", "date": "2027-07-15", "region": "IT", "hemisphere": "south", "expect": "winter" },
+    { "name": "hemisphere north by hand in Brazil", "date": "2027-07-15", "region": "BR", "hemisphere": "north", "expect": "summer" },
+    { "name": "unknown region counts as north", "date": "2027-07-15", "region": "", "expect": "summer" },
+    { "name": "season picked by hand beats everything", "date": "2026-12-25", "region": "AU", "choice": "autumn", "expect": "autumn" },
+    { "name": "Christmas picked by hand in July", "date": "2027-07-15", "region": "IT", "choice": "christmas", "christmas": false, "expect": "christmas" }
+  ]
+}

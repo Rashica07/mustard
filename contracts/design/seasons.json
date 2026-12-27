@@ -1,0 +1,10 @@
+{
+  "note": "Month-day dates for the northern hemisphere. The southern hemisphere is shifted by two seasons. Christmas wins over the season, on both hemispheres, when it is switched on.",
+  "calendars": {
+    "meteorological": { "spring": "03-01", "summer": "06-01", "autumn": "09-01", "winter": "12-01" },
+    "astronomical":   { "spring": "03-20", "summer": "06-21", "autumn": "09-22", "winter": "12-21" }
+  },
+  "defaultCalendar": "meteorological",
+  "christmas": { "from": "12-08", "to": "01-06" },
+  "southernRegions": ["AR", "AU", "BO", "BR", "BW", "CL", "FJ", "LS", "MG", "MU", "MZ", "NA", "NC", "NZ", "PE", "PF", "PG", "PY", "RE", "SZ", "UY", "WS", "ZA", "ZM", "ZW"]
+}

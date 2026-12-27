@@ -1,0 +1,185 @@
+{
+  "note": "Every word a screen shows in its loading, empty and failure states, plus what the finished screen contains. 'later' is what the real app says while a feature is not built. Plain words, no exclamation marks.",
+  "phases": { "1": "Phase 1", "2": "Phase 2", "3": "Phase 3", "4": "Phase 4", "5": "Phase 5", "6": "Phase 6" },
+  "screens": {
+    "home": {
+      "purpose": "Where you land. Shows the season, starts a chat, and lists what is recent or waiting for you.",
+      "loading": { "title": "Opening your things", "body": "Reading what is saved on this device" },
+      "empty":   { "title": "Nothing here yet", "body": "Your recent chats and anything waiting for your yes will show up here.", "action": "Start a chat", "to": "chat" },
+      "success": "Recent chats, things waiting for you, and active projects",
+      "failure": { "title": "Your saved data did not open", "body": "Nothing was deleted. Try again, or restore a backup if it keeps happening.", "action": "Try again", "second": "Open Backup", "to": "backup", "code": "STORE-01" },
+      "later": ""
+    },
+    "chat": {
+      "purpose": "One conversation: read, write, attach, choose the model and what it may know.",
+      "loading": { "title": "Opening the chat", "body": "Loading messages from this device" },
+      "empty":   { "title": "What are you working on", "body": "Write below. You choose which AI answers and what it may see.", "action": "", "to": "" },
+      "success": "Messages with formatting, code, sources, files and tool steps",
+      "failure": { "title": "The answer did not arrive", "body": "Your message is safe and still in the box. Send it again or pick another model.", "action": "Send again", "second": "Choose a model", "to": "models", "code": "AI-03" },
+      "later": ""
+    },
+    "history": {
+      "purpose": "Every chat you have had, newest first, with filters.",
+      "loading": { "title": "Loading your chats", "body": "Newest first" },
+      "empty":   { "title": "No chats yet", "body": "Each chat you start is kept here, on this device.", "action": "Start a chat", "to": "chat" },
+      "success": "Chats grouped by day, with project, model and branch count",
+      "failure": { "title": "The list did not load", "body": "Your chats are still saved. Try again.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "STORE-02" },
+      "later": ""
+    },
+    "voice": {
+      "purpose": "Talk instead of type. The microphone state is always in view.",
+      "loading": { "title": "Getting ready to listen", "body": "The microphone is still off" },
+      "empty":   { "title": "Ready when you are", "body": "Hold the button to talk, or turn on continuous listening.", "action": "", "to": "" },
+      "success": "A live transcript, the microphone state, and a way back to typing",
+      "failure": { "title": "The microphone is not available", "body": "Mustard has no permission to use it, or another app is holding it.", "action": "Try again", "second": "Type instead", "to": "chat", "code": "MIC-01" },
+      "later": "Voice arrives in Phase 3. The microphone is off and the app has not asked for it."
+    },
+    "goals": {
+      "purpose": "Things you want to get to, with the latest news on each one.",
+      "loading": {"title": "Loading goals", "body": "Reading what is saved on this device"},
+      "empty": {"title": "No goals yet", "body": "A goal is something you want to get to. Mustard keeps the latest news on it here and asks before it does anything about it.", "action": "", "to": ""},
+      "success": "Goals being watched with their latest news, finished goals, and areas to start a new one",
+      "failure": {"title": "Goals did not load", "body": "Nothing was deleted. Try again.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "STORE-04"},
+      "later": "Goals arrive in Phase 4, with memory"
+    },
+    "memory": {
+      "purpose": "What Mustard knows about you, where it learned it, and what it wants to add.",
+      "loading": { "title": "Reading your memory folder", "body": "Checking the files for changes" },
+      "empty":   { "title": "Mustard knows nothing about you yet", "body": "Memories are plain files you own. Mustard suggests, you decide.", "action": "", "to": "" },
+      "success": "Suggestions to review, then memories by file with their source",
+      "failure": { "title": "The memory folder cannot be read", "body": "It may have moved, or Mustard lost permission. No memory was changed.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "MEM-01" },
+      "later": "Memory arrives in Phase 4. This is how the folder will be laid out."
+    },
+    "projects": {
+      "purpose": "Separate spaces with their own instructions, files, chats and memory.",
+      "loading": { "title": "Loading projects", "body": "Reading what is saved on this device" },
+      "empty":   { "title": "No projects yet", "body": "A project keeps its chats, files and memory to itself. Nothing leaks into another one.", "action": "", "to": "" },
+      "success": "Projects with their open tasks, files and last change",
+      "failure": { "title": "Projects did not load", "body": "Nothing was deleted. Try again.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "STORE-03" },
+      "later": "Projects arrive in Phase 4"
+    },
+    "search": {
+      "purpose": "Find words across chats, memories, projects and files. Runs on this device only.",
+      "loading": { "title": "Searching", "body": "Looking through chats, memories and files" },
+      "empty":   { "title": "Search everything you have saved", "body": "Results come from this device. Nothing is sent anywhere.", "action": "", "to": "" },
+      "success": "Results grouped by kind with the matching words marked",
+      "failure": { "title": "Search is being rebuilt", "body": "The index was damaged. Your chats and files are fine. This takes a minute.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "FIND-01" },
+      "later": "Memories and projects become searchable in Phase 4."
+    },
+    "tools": {
+      "purpose": "What Mustard may use, and whether it must ask first.",
+      "loading": { "title": "Checking your tools", "body": "Asking each one if it is available" },
+      "empty":   { "title": "No tools are switched on", "body": "Mustard can only talk until you allow more. You decide per tool.", "action": "", "to": "" },
+      "success": "Each tool with its state and a choice: allow, ask first, off",
+      "failure": { "title": "One tool stopped answering", "body": "The others still work. It was switched off so nothing runs by surprise.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "TOOL-02" },
+      "later": "Tools arrive in Phase 6"
+    },
+    "activity": {
+      "purpose": "What Mustard is doing now, what it did, and what needs your yes.",
+      "loading": { "title": "Loading activity", "body": "Newest first" },
+      "empty":   { "title": "No tracks yet", "body": "Every task leaves a trail here: what it did, what it touched, and what you allowed.", "action": "", "to": "" },
+      "success": "The running task with its steps, approvals, then finished tasks",
+      "failure": { "title": "The task stopped", "body": "It failed at step 3 and changed nothing after that. You can see each step.", "action": "Run again", "second": "See Problems", "to": "problems", "code": "RUN-04" },
+      "later": "Tasks arrive in Phase 6"
+    },
+    "notifications": {
+      "purpose": "Finished tasks, requests for your yes, and important failures. Nothing else.",
+      "loading": { "title": "Loading notifications", "body": "Newest first" },
+      "empty":   { "title": "All quiet", "body": "You will only hear from Mustard when a task ends, needs your yes, or fails.", "action": "", "to": "" },
+      "success": "Notifications by day, with quiet hours at the side",
+      "failure": { "title": "Notifications are blocked", "body": "The system does not let Mustard send any. You can still read them here.", "action": "Try again", "second": "Open Settings", "to": "settings", "code": "NOTE-01" },
+      "later": "Notifications arrive in Phase 6. The app has not asked for permission."
+    },
+    "models": {
+      "purpose": "Which AI answers. Shows what each can do and where your text goes.",
+      "loading": { "title": "Asking which models are available", "body": "Checking each provider" },
+      "empty":   { "title": "No AI is connected", "body": "Connect a provider and its models appear here.", "action": "", "to": "" },
+      "success": "Models by provider, what they can do, and whether text leaves the device",
+      "failure": { "title": "OmniRoute did not answer", "body": "It may not be running on your Mac. Other providers still work.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "AI-01" },
+      "later": ""
+    },
+    "settings": {
+      "purpose": "Appearance, season, text size and the way into every other control.",
+      "loading": { "title": "Loading settings", "body": "Reading your choices" },
+      "empty":   { "title": "Default settings", "body": "You have not changed anything yet.", "action": "", "to": "" },
+      "success": "Working controls for theme, text size, season, sounds and motion",
+      "failure": { "title": "Your change was not saved", "body": "The old setting is still in use. Try again.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "SET-01" },
+      "later": ""
+    },
+    "privacy": {
+      "purpose": "What stays on the device, what leaves it, and how to delete it.",
+      "loading": { "title": "Checking what is shared", "body": "Reading your permissions" },
+      "empty":   { "title": "You decide what leaves", "body": "Your words go only to the AI you pick. Sync is off and Mustard sends no statistics.", "action": "", "to": "" },
+      "success": "A table of who gets what, permissions, and delete controls",
+      "failure": { "title": "Deleting did not finish", "body": "Some files were in use. What is left is listed below and can be deleted again.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "PRIV-02" },
+      "later": ""
+    },
+    "transfer": {
+      "purpose": "Bring in ChatGPT and Muse history, and take your own data out.",
+      "loading": { "title": "Reading the file", "body": "Nothing is saved until you say so" },
+      "empty":   { "title": "Nothing moved in yet", "body": "Ask for your export now. ChatGPT and Muse can take a while to prepare it.", "action": "", "to": "" },
+      "success": "What was found in the file, what will be added, and past imports",
+      "failure": { "title": "This file could not be read", "body": "It is not an export Mustard knows. Nothing was added.", "action": "Choose another file", "second": "See Problems", "to": "problems", "code": "IMP-01" },
+      "later": "Bringing in ChatGPT and Muse history arrives in Phase 4."
+    },
+    "backup": {
+      "purpose": "Encrypted copies you control, and proof that they can be restored.",
+      "loading": { "title": "Making a backup", "body": "Encrypting before it is written" },
+      "empty":   { "title": "No backup yet", "body": "A backup is one encrypted file. Only your recovery code opens it.", "action": "", "to": "" },
+      "success": "The last backup, when it was last tested, and older copies",
+      "failure": { "title": "The backup was not finished", "body": "There was not enough space. The previous backup is still good.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "BACK-02" },
+      "later": ""
+    },
+    "problems": {
+      "purpose": "Everything that went wrong, in plain words, with a way to fix it.",
+      "loading": { "title": "Looking for problems", "body": "Checking storage, AI and files" },
+      "empty":   { "title": "No problems", "body": "If something fails, it is explained here with what to do next.", "action": "", "to": "" },
+      "success": "Open problems first, then solved ones, each with a code and a fix",
+      "failure": { "title": "The problem list did not load", "body": "Restart the app. If it stays like this, restore a backup.", "action": "Try again", "second": "Open Backup", "to": "backup", "code": "LOG-01" },
+      "later": ""
+    },
+    "welcome": {
+      "purpose": "First start: what Mustard is, what it asks for, and how it should look.",
+      "loading": { "title": "Setting up", "body": "Preparing storage on this device" },
+      "empty":   { "title": "Your AI, on your devices", "body": "Chats and memory stay with you. You choose which AI answers.", "action": "Continue", "to": "" },
+      "success": "Four short steps, then Home",
+      "failure": { "title": "Setup did not finish", "body": "Mustard could not create its storage. Check that there is free space.", "action": "Try again", "second": "See Problems", "to": "problems", "code": "SET-02" },
+      "later": ""
+    }
+  },
+  "facts": {
+    "memoryFolder": [
+      ["identity", "How Mustard should speak and behave"], ["memory", "Profile, preferences, relationships, long-term context"], ["projects", "One file per project"], ["workflows", "How you like things done"], ["capabilities", "What Mustard is able to do"], ["privacy", "What it must never store or share"], ["system", "Kept by the app"]
+    ],
+    "projectParts": [
+      ["edit", "Instructions", "How to work in this project"], ["document", "Files", "Only this project sees them"], ["chat", "Chats", "Grouped, never mixed"], ["memory", "Memory", "Facts and decisions"], ["check", "Tasks", "What is still open"], ["lock", "Permissions", "What tools may do here"]
+    ],
+    "goalParts": [
+      ["check", "What done looks like", "So it is clear when to stop"], ["activity", "Latest news", "A short line on where it stands"], ["memory", "What it knows", "Facts from your chats"], ["bell", "When to look again", "Daily, weekly or never"], ["lock", "What it may do", "Nothing without your yes"]
+    ],
+    "goalAreas": [
+      ["heart", "Health", ""], ["home", "Home", ""], ["learn", "Learning", ""], ["money", "Money", ""], ["people", "People", ""], ["projects", "Work", ""]
+    ],
+    "tools": [
+      ["folder", "Files", "Reads and writes only folders you pick", "ask"], ["globe", "Web", "Looks things up and reads pages", "ask"], ["computer", "Claude Code", "Starts and follows coding sessions", "ask"], ["tools", "MCP connections", "Other apps you connect yourself", "ask"], ["bell", "Reminders", "Tasks at a set time", "ask"]
+    ],
+    "providers": [
+      ["OmniRoute", "Runs on your Mac and passes text to free providers", "Leaves your device"], ["Gemini", "Google's free models, directly", "Leaves your device"], ["Apple on this Mac", "Small model built into macOS", "Stays on this Mac"]
+    ],
+    "privacyRows": [
+      ["chat", "Chats", "This device", "Nobody"], ["memory", "Memory", "This device", "Nobody"], ["voice", "Voice", "Not recorded", "Nobody"], ["activity", "Statistics", "Not collected", "Nobody"]
+    ],
+    "permissions": [ ["voice", "Microphone", "Not asked"], ["folder", "Files", "Only what you pick"], ["bell", "Notifications", "Not asked"], ["globe", "Network", "Only to your AI"] ],
+    "exports": [
+      ["ChatGPT", "Settings, Data controls, Export data. A link arrives by email."], ["Muse", "Settings, Data controls, Download your Muse data."]
+    ],
+    "backupSteps": [ ["lock", "Encrypted first", "Nothing readable is ever written"], ["document", "One file", "Keep it where you like"], ["check", "Tested", "A backup counts once it has been opened again"] ],
+    "problemKinds": [ ["STORE", "Saved data"], ["AI", "AI connection"], ["MEM", "Memory files"], ["RUN", "Tasks and tools"] ],
+    "welcomeSteps": [
+      { "title": "Your AI, on your devices", "body": "Chats and memory stay with you. You choose which AI answers.", "icon": "lock" },
+      { "title": "It asks before it acts", "body": "Reading is one thing. Changing, sending or deleting needs your yes, every time.", "icon": "privacy" },
+      { "title": "It follows the season", "body": "The landscape and the crystal change through the year. Pick one yourself if you prefer.", "icon": "welcome" },
+      { "title": "Choose who answers", "body": "Connect a free AI when you are ready. Until then, your words stay on this device.", "icon": "edit" }
+    ]
+  }
+}

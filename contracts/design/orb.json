@@ -1,0 +1,15 @@
+{
+  "note": "What the orb does in each state. 'spin' is turns of the crystal in radians per second. The rest are inputs of orb.shader.",
+  "priority": ["listening", "error", "interrupted", "speaking", "working", "thinking", "offline", "idle"],
+  "settleSeconds": 0.35,
+  "states": {
+    "idle":        { "label": "Ready",       "meaning": "Nothing is running",                        "spin": 0.10, "ripple": 0.05, "core": 1.00, "crack": 0, "flow": 0,  "ring": 0, "light": 0.85, "colour": 0.75, "slip": 0, "fall": 1.0, "settled": 0, "fps": 12 },
+    "listening":   { "label": "Listening",   "meaning": "The microphone is on",                      "spin": 0.18, "ripple": 0.30, "core": 0.94, "crack": 0, "flow": -1, "ring": 0, "light": 0.95, "colour": 1.00, "slip": 0, "fall": 0.6, "settled": 0, "fps": 60 },
+    "thinking":    { "label": "Thinking",    "meaning": "Waiting for the AI to answer",              "spin": 0.90, "ripple": 0.55, "core": 0.98, "crack": 0, "flow": 0,  "ring": 0, "light": 0.90, "colour": 0.90, "slip": 0, "fall": 2.0, "settled": 0, "fps": 30 },
+    "speaking":    { "label": "Speaking",    "meaning": "Reading the answer aloud",                  "spin": 0.20, "ripple": 0.70, "core": 1.04, "crack": 0, "flow": 1,  "ring": 0, "light": 1.00, "colour": 1.00, "slip": 0, "fall": 0.6, "settled": 0, "fps": 60 },
+    "working":     { "label": "Working",     "meaning": "Running a task or a tool",                  "spin": 0.45, "ripple": 0.15, "core": 0.90, "crack": 0, "flow": 0,  "ring": 1, "light": 0.90, "colour": 0.90, "slip": 0, "fall": 0.8, "settled": 0, "fps": 30 },
+    "interrupted": { "label": "Interrupted", "meaning": "You stopped it",                            "spin": 0.00, "ripple": 0.00, "core": 1.00, "crack": 0, "flow": 0,  "ring": 0, "light": 0.65, "colour": 0.40, "slip": 1, "fall": 0.0, "settled": 0, "fps": 12 },
+    "offline":     { "label": "Offline",     "meaning": "The connected AI cannot be reached",        "spin": 0.00, "ripple": 0.00, "core": 0.95, "crack": 0, "flow": 0,  "ring": 0, "light": 0.12, "colour": 0.00, "slip": 0, "fall": 0.0, "settled": 1, "fps": 0 },
+    "error":       { "label": "Problem",     "meaning": "Something failed and needs your attention", "spin": 0.00, "ripple": 0.05, "core": 1.00, "crack": 1, "flow": 0,  "ring": 0, "light": 0.60, "colour": 1.00, "slip": 0, "fall": 0.0, "settled": 0, "fps": 12 }
+  }
+}

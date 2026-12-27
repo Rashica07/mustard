@@ -1,0 +1,5 @@
+event: step.delta
+data: {"index":0,"delta":{"type":"text","text":"Basil "}}
+
+event: step.delta
+data: {"index":0,"delta":{"type":"te

@@ -1,0 +1,13 @@
+: keep-alive
+
+data: {"choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"Basil likes "},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"sun 🌿 and è caldo.","annotations":[{"type":"url_citation","url_citation":{"title":"Herbs","url":"https://example.org/basil"}}]},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"choices":[],"usage":{"prompt_tokens":9,"completion_tokens":11}}
+
+data: [DONE]

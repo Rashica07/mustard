@@ -1,0 +1,59 @@
+{
+  "note": "How many pixels each row of a stepped corner is pushed in, from the edge inwards.",
+  "cases": [
+    {
+      "radius": 1,
+      "insets": [
+        0
+      ]
+    },
+    {
+      "radius": 2,
+      "insets": [
+        1,
+        0
+      ]
+    },
+    {
+      "radius": 3,
+      "insets": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 4,
+      "insets": [
+        2,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 6,
+      "insets": [
+        4,
+        2,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 8,
+      "insets": [
+        5,
+        3,
+        2,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

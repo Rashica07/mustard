@@ -1,0 +1,24 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes: { label: Which app, options: [Mac, Android, Both] }
+    validations: { required: true }
+  - type: textarea
+    id: did
+    attributes: { label: What you did, placeholder: "1. ...\n2. ..." }
+    validations: { required: true }
+  - type: textarea
+    id: saw
+    attributes: { label: What happened, and what you expected }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: System and device, placeholder: "macOS 27.3, or Android 17 on a Galaxy S23" }
+  - type: textarea
+    id: code
+    attributes:
+      label: Error code and log lines
+      description: "The code shown in the app (for example AI-05). Never paste a key or private chat text."

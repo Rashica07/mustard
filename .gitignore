@@ -1,0 +1,36 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+.gradle/
+local.properties
+*.db
+*.sqlite
+.env
+*.key
+spikes/vendor/
+spikes/**/.build/
+spikes/**/build/
+spikes/out/
+spikes/android/core/src/androidTest/assets/
+.kotlin/
+*.zip
+
+apple/*.xcodeproj/
+__pycache__/
+
+# Every picture can be taken again with tools/pictures.py, so git keeps only the overview sheets.
+pictures/mac/
+pictures/android/
+
+# Test builds to open directly. Made again with the commands in README.md.
+builds/
+apple/Signing.local.xcconfig
+apple/vendor/
+
+# Xcode writes this when the package is opened
+.swiftpm/
+
+# Reference pictures of other apps, never shared
+references/

@@ -1,0 +1,3 @@
+event: step.delta
+data: {"index":0,"delta":{"type":"text","text":"Basil likes "}}
+

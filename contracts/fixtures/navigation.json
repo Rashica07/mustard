@@ -1,0 +1,21 @@
+{
+  "note": "Steps are 'open:<screen>' or 'back'. 'stack' is what must be left. 'exit' is true when the last back should leave the app.",
+  "cases": [
+    { "name": "starts at home", "start": "home", "steps": [], "stack": ["home"], "exit": false },
+    { "name": "back at home leaves the app", "start": "home", "steps": ["back"], "stack": ["home"], "exit": true },
+    { "name": "a tab sits on top of home", "start": "home", "steps": ["open:memory"], "stack": ["home", "memory"], "exit": false },
+    { "name": "changing tabs does not pile up", "start": "home", "steps": ["open:memory", "open:projects", "open:chat"], "stack": ["home", "chat"], "exit": false },
+    { "name": "back from a tab goes home first", "start": "home", "steps": ["open:chat", "back"], "stack": ["home"], "exit": false },
+    { "name": "back twice leaves", "start": "home", "steps": ["open:chat", "back", "back"], "stack": ["home"], "exit": true },
+    { "name": "a detail screen sits on its tab", "start": "home", "steps": ["open:chat", "open:models"], "stack": ["home", "chat", "models"], "exit": false },
+    { "name": "back returns to the tab", "start": "home", "steps": ["open:chat", "open:models", "back"], "stack": ["home", "chat"], "exit": false },
+    { "name": "opening the same screen does nothing", "start": "home", "steps": ["open:search", "open:search"], "stack": ["home", "search"], "exit": false },
+    { "name": "going to a screen already open returns to it", "start": "home", "steps": ["open:settings", "open:privacy", "open:problems", "open:settings"], "stack": ["home", "settings"], "exit": false },
+    { "name": "a tab clears the details", "start": "home", "steps": ["open:settings", "open:privacy", "open:home"], "stack": ["home"], "exit": false },
+    { "name": "welcome leads home and is not returned to", "start": "welcome", "steps": ["open:home"], "stack": ["home"], "exit": false },
+    { "name": "back on welcome leaves the app", "start": "welcome", "steps": ["back"], "stack": ["welcome"], "exit": true },
+    { "name": "goals sit on top of the tab they were opened from", "start": "home", "steps": ["open:chat", "open:goals"], "stack": ["home", "chat", "goals"], "exit": false },
+    { "name": "back from goals returns to that tab", "start": "home", "steps": ["open:memory", "open:goals", "back"], "stack": ["home", "memory"], "exit": false },
+    { "name": "welcome again from settings", "start": "home", "steps": ["open:settings", "open:welcome", "back"], "stack": ["home", "settings"], "exit": false }
+  ]
+}

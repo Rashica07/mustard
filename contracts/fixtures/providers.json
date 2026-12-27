@@ -1,0 +1,22 @@
+{
+  "note": "Recorded-shape replies in providers/, and what both apps must make of them. error is empty when the reply is complete.",
+  "cases": [
+    {"file": "gemini-ok", "shape": "gemini", "text": "Basil likes sun 🌿 and è caldo.", "input": 9, "output": 11, "sources": 0, "finished": true, "error": ""},
+    {"file": "gemini-cut", "shape": "gemini", "text": "Basil likes ", "input": 0, "output": 0, "sources": 0, "finished": false, "error": ""},
+    {"file": "gemini-broken", "shape": "gemini", "text": "Basil ", "input": 0, "output": 0, "sources": 0, "finished": false, "error": "AI-03"},
+    {"file": "gemini-limit", "shape": "gemini", "text": "", "input": 0, "output": 0, "sources": 0, "finished": false, "error": "AI-04"},
+    {"file": "openai-ok", "shape": "openai", "text": "Basil likes sun 🌿 and è caldo.", "input": 9, "output": 11, "sources": 1, "finished": true, "error": ""},
+    {"file": "openai-cut", "shape": "openai", "text": "Basil likes ", "input": 0, "output": 0, "sources": 0, "finished": false, "error": ""},
+    {"file": "openai-error", "shape": "openai", "text": "", "input": 0, "output": 0, "sources": 0, "finished": false, "error": "AI-04"}
+  ],
+  "http": [
+    {"status": 400, "body": "API key not valid", "code": "AI-02"},
+    {"status": 401, "body": "", "code": "AI-02"},
+    {"status": 404, "body": "model not found", "code": "AI-07"},
+    {"status": 413, "body": "", "code": "AI-06"},
+    {"status": 400, "body": "The input token count exceeds the maximum", "code": "AI-06"},
+    {"status": 429, "body": "", "code": "AI-04"},
+    {"status": 500, "body": "", "code": "AI-05"},
+    {"status": 400, "body": "bad request", "code": "AI-05"}
+  ]
+}

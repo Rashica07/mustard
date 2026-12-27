@@ -1,0 +1,125 @@
+{
+  "marker": "MUSTARD-SAMPLE-CONTENT",
+  "note": "Invented content for design previews. It ships in debug builds only, and every preview is labelled 'Sample'.",
+  "chats": [
+    { "id": "c1", "title": "Greenhouse heating plan", "excerpt": "The small heater covers it if you add the second layer of film.", "when": "09:40", "day": "Today", "project": "Greenhouse", "model": "Gemini Flash", "branches": 1 },
+    { "id": "c2", "title": "Letter to the landlord", "excerpt": "Here is a shorter version that keeps the date and the amount.", "when": "08:15", "day": "Today", "project": "", "model": "Gemini Flash", "branches": 2 },
+    { "id": "c3", "title": "Sort photos by place", "excerpt": "The script moved 214 copies and left the originals alone.", "when": "21:02", "day": "Yesterday", "project": "Photo archive", "model": "OmniRoute", "branches": 1 },
+    { "id": "c4", "title": "Polenta for twelve", "excerpt": "Start the water at six. It needs 45 minutes of stirring.", "when": "18:20", "day": "Yesterday", "project": "", "model": "Gemini Flash", "branches": 1 },
+    { "id": "c5", "title": "Tomato varieties that keep", "excerpt": "Three of these hold until January in a cool room.", "when": "Thu", "day": "Earlier", "project": "Greenhouse", "model": "Gemini Flash", "branches": 3 },
+    { "id": "c6", "title": "Bus times to the coast", "excerpt": "The first one leaves at 07:10 from the station.", "when": "Wed", "day": "Earlier", "project": "", "model": "OmniRoute", "branches": 1 }
+  ],
+  "chatTitle": "Greenhouse heating plan",
+  "chatModel": "Gemini Flash",
+  "chatContext": ["Greenhouse project", "2 files", "Memory off"],
+  "chatProject": "Greenhouse",
+  "chatFiles": "2 files",
+  "chatGoes": "Your messages and both files go to Gemini. Memory stays here.",
+  "leftovers": [
+    { "icon": "document", "title": "2 files", "body": "Photos/Unsorted, in use by another app" },
+    { "icon": "history", "title": "Search index", "body": "Is removed at the next start" }
+  ],
+  "messages": [
+    { "id": "m1", "role": "you", "by": "", "when": "09:31", "blocks": [ { "kind": "text", "text": "How much heat does the greenhouse need to stay above 5 °C in January?" }, { "kind": "file", "text": "greenhouse-plan.pdf", "extra": "2 pages" } ] },
+    { "id": "m2", "role": "mustard", "by": "Gemini Flash", "when": "09:32", "blocks": [
+      { "kind": "tool", "text": "Read greenhouse-plan.pdf", "extra": "Done, 2 pages" },
+      { "kind": "text", "text": "About **1.4 kW** on the coldest nights. The plan shows 38 m² of glass, and nights in your area drop to about −4 °C." },
+      { "kind": "list", "text": "Glass area: 38 m²\nColdest night: −4 °C, so a 9 °C difference\nLoss through single glass: about 5.8 W per m² and degree\nWith a second layer of film: about 3.2 W" },
+      { "kind": "code", "text": "area = 38        # m2 of glass\ndiff = 5 - (-4)  # degrees\nfilm = 3.2       # W per m2 and degree\nprint(area * diff * film / 1000, \"kW\")", "extra": "python" },
+      { "kind": "text", "text": "With film it falls to roughly 1.1 kW, which your small heater can cover." },
+      { "kind": "cite", "text": "greenhouse-plan.pdf, page 2", "extra": "1" } ] },
+    { "id": "m3", "role": "you", "by": "", "when": "09:39", "blocks": [ { "kind": "text", "text": "And if I only heat the back half?" } ] },
+    { "id": "m4", "role": "mustard", "by": "Gemini Flash", "when": "09:40", "blocks": [ { "kind": "text", "text": "Then about 0.6 kW is enough, as long as a curtain closes it off. The small heater covers it if you add the second layer of film." } ] }
+  ],
+  "waiting": [
+    { "id": "w1", "icon": "folder", "title": "Move 214 photos into folders", "body": "Photo archive wants to change files", "action": "Review" },
+    { "id": "w2", "icon": "memory", "title": "3 memories to check", "body": "Suggested from yesterday's chats", "action": "Open" }
+  ],
+  "goals": [
+    {"id": "g1", "title": "Grow tomatoes through the winter", "latest": "The second layer of film kept the back bed at 9°C last night.", "when": "09:40", "state": "watching"},
+    {"id": "g2", "title": "Finish sorting the family photos", "latest": "214 copies found. It needs your yes before moving them.", "when": "Yesterday", "state": "needs"},
+    {"id": "g3", "title": "Order food in Italian without help", "latest": "17 of 20 verbs right on Friday. The past tense is next.", "when": "Friday", "state": "watching"},
+    {"id": "g4", "title": "Send the letter to the landlord", "latest": "Sent with the receipt attached.", "when": "Monday", "state": "done"}
+  ],
+  "projects": [
+    { "id": "p1", "name": "Greenhouse", "about": "Heating, planting dates and a parts list for the back garden", "chats": 6, "files": 4, "open": 3, "done": 5, "changed": "Today, 09:40" },
+    { "id": "p2", "name": "Photo archive", "about": "Sort 20 years of pictures by place and remove copies", "chats": 3, "files": 1, "open": 2, "done": 9, "changed": "Yesterday" },
+    { "id": "p3", "name": "Language course", "about": "Ten minutes of Italian verbs a day, with a weekly test", "chats": 11, "files": 2, "open": 1, "done": 14, "changed": "Monday" }
+  ],
+  "proposed": [
+    { "id": "s1", "text": "The greenhouse has 38 m² of glass", "area": "projects", "source": "Greenhouse heating plan", "when": "Today", "old": "", "why": "Read in your file" },
+    { "id": "s2", "text": "Prefers short letters, half a page at most", "area": "memory", "source": "Letter to the landlord", "when": "Today", "old": "Prefers formal letters", "why": "Different from what is saved" },
+    { "id": "s3", "text": "Cooks for twelve on New Year's Eve", "area": "memory", "source": "Polenta for twelve", "when": "Yesterday", "old": "", "why": "Only true for a short time" }
+  ],
+  "memories": [
+    { "id": "e1", "text": "Answers should be short and start with the result", "area": "identity", "source": "You wrote this", "when": "2 December" },
+    { "id": "e2", "text": "Uses metric units", "area": "memory", "source": "Tomato varieties that keep", "when": "11 December" },
+    { "id": "e3", "text": "Vegetable garden behind the house, faces south", "area": "memory", "source": "Tomato varieties that keep", "when": "11 December" },
+    { "id": "e4", "text": "Photo originals are never moved, only copies", "area": "projects", "source": "Sort photos by place", "when": "26 December" }
+  ],
+  "query": "heater",
+  "hits": [
+    { "id": "h1", "kind": "chat", "title": "Greenhouse heating plan", "text": "The small heater covers it if you add the second layer of film.", "where": "Today, 09:40" },
+    { "id": "h2", "kind": "chat", "title": "Tomato varieties that keep", "text": "A heater set to 5 °C is enough for the seedlings.", "where": "Thursday" },
+    { "id": "h3", "kind": "memory", "title": "Projects", "text": "The heater in the shed is 1.2 kW", "where": "From Greenhouse heating plan" },
+    { "id": "h4", "kind": "document", "title": "greenhouse-plan.pdf", "text": "Heater position, back wall, 40 cm above ground", "where": "Greenhouse, page 1" }
+  ],
+  "tools": [
+    { "id": "t1", "icon": "folder", "name": "Files", "about": "2 folders: Photos, Greenhouse", "policy": "ask", "state": "Ready" },
+    { "id": "t2", "icon": "globe", "name": "Web", "about": "Looks things up and reads pages", "policy": "allow", "state": "Ready" },
+    { "id": "t3", "icon": "computer", "name": "Claude Code", "about": "Starts and follows coding sessions", "policy": "ask", "state": "Ready" },
+    { "id": "t4", "icon": "tools", "name": "Calendar", "about": "Connected through MCP", "policy": "off", "state": "Switched off" },
+    { "id": "t5", "icon": "bell", "name": "Reminders", "about": "Tasks at a set time", "policy": "allow", "state": "Ready" }
+  ],
+  "run": {
+    "title": "Sort the photo archive by place", "project": "Photo archive", "started": "Started 4 minutes ago", "model": "OmniRoute",
+    "steps": [
+      { "text": "Read the folder Photos", "state": "done", "extra": "3,120 files" },
+      { "text": "Find copies", "state": "done", "extra": "214 found" },
+      { "text": "Move copies into folders by place", "state": "asks", "extra": "Changes files" },
+      { "text": "Write a short report", "state": "next", "extra": "" }
+    ],
+    "approval": { "title": "Move 214 photos into 18 folders", "body": "Only copies in Photos/Unsorted. Originals stay where they are. You can undo this for 30 days." }
+  },
+  "runs": [
+    { "id": "r1", "title": "Check bus times for Saturday", "state": "done", "when": "Today, 08:02", "extra": "2 steps, 9 seconds" },
+    { "id": "r2", "title": "Weekly Italian test", "state": "done", "when": "Yesterday", "extra": "4 steps, 1 minute" },
+    { "id": "r3", "title": "Download seed catalogue", "state": "failed", "when": "Yesterday", "extra": "The page did not answer" }
+  ],
+  "notices": [
+    { "id": "n1", "icon": "lock", "title": "Photo archive needs your yes", "body": "Move 214 photos into 18 folders", "when": "09:44", "day": "Today", "unread": true },
+    { "id": "n2", "icon": "check", "title": "Bus times are ready", "body": "First one leaves at 07:10", "when": "08:02", "day": "Today", "unread": true },
+    { "id": "n3", "icon": "problems", "title": "Seed catalogue did not download", "body": "The page did not answer after three tries", "when": "19:30", "day": "Yesterday", "unread": false },
+    { "id": "n4", "icon": "check", "title": "Italian test finished", "body": "17 of 20 correct", "when": "18:00", "day": "Yesterday", "unread": false }
+  ],
+  "models": [
+    { "id": "g1", "name": "Gemini Flash", "provider": "Gemini", "about": "Fast, good for most things", "can": ["Text", "Images", "Files", "Tools"], "local": false, "state": "Connected", "chosen": true },
+    { "id": "g2", "name": "Gemini Pro", "provider": "Gemini", "about": "Slower, better at long problems", "can": ["Text", "Images", "Files", "Tools"], "local": false, "state": "12 answers left today", "chosen": false },
+    { "id": "o1", "name": "Auto", "provider": "OmniRoute", "about": "Picks a free provider that answers", "can": ["Text", "Tools"], "local": false, "state": "Connected", "chosen": false },
+    { "id": "a1", "name": "Apple on this Mac", "provider": "On this device", "about": "Small, private, works offline", "can": ["Text"], "local": true, "state": "Ready", "chosen": false }
+  ],
+  "shares": [
+    { "icon": "chat", "what": "Messages you send", "place": "This device", "who": "Gemini, OmniRoute" },
+    { "icon": "document", "what": "Files you attach", "place": "This device", "who": "Gemini" },
+    { "icon": "memory", "what": "Memory", "place": "This device", "who": "Nobody" },
+    { "icon": "voice", "what": "Voice", "place": "Turned into text here", "who": "Nobody" },
+    { "icon": "activity", "what": "Statistics", "place": "Not collected", "who": "Nobody" }
+  ],
+  "found": { "file": "chatgpt-export.zip", "source": "ChatGPT", "rows": [["Chats", "412"], ["Messages", "9,870"], ["Images", "36"], ["Already in Mustard", "0"]] },
+  "imports": [ { "name": "Muse memory", "when": "20 December", "extra": "61 entries, 48 kept" } ],
+  "backups": [
+    { "when": "Today, 03:00", "size": "84 MB", "state": "Opened and checked" },
+    { "when": "Yesterday, 03:00", "size": "83 MB", "state": "Opened and checked" },
+    { "when": "20 December", "size": "71 MB", "state": "Not tested" }
+  ],
+  "problems": [
+    { "id": "x1", "code": "AI-02", "title": "Gemini said the daily limit is reached", "body": "It starts again at 09:00. Until then you can use OmniRoute or another model.", "when": "Today, 08:50", "fix": "Choose a model", "to": "models", "open": true },
+    { "id": "x2", "code": "MEM-03", "title": "One memory file changed in two places", "body": "Both versions of preferences.md are kept. Pick the one that is right.", "when": "Yesterday", "fix": "Open Memory", "to": "memory", "open": true },
+    { "id": "x3", "code": "RUN-02", "title": "Seed catalogue did not download", "body": "The page did not answer after three tries.", "when": "Yesterday", "fix": "", "to": "", "open": false }
+  ],
+  "transcript": [
+    { "who": "you", "text": "What do I need to buy for the greenhouse this week" },
+    { "who": "mustard", "text": "Film for the second layer, about 40 square metres, and two clips per metre." },
+    { "who": "you", "text": "Add it to the list" }
+  ]
+}

@@ -1,8 +1,19 @@
 # Mustard
 
+[![License: GPL-3.0-or-later](https://img.shields.io/github/license/Rashica07/mustard)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Rashica07/mustard?include_prereleases)](https://github.com/Rashica07/mustard/releases)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+
 A personal AI app for Mac and Android that keeps your chats on your own devices, encrypted.
 
-**Early work.** It runs, it is tested against a stand-in AI server, and parts of it have not met a real one yet. Pull requests and issues are welcome.
+**[Releases](https://github.com/Rashica07/mustard/releases)** · **[Contribute](CONTRIBUTING.md)** · **[Report an issue](https://github.com/Rashica07/mustard/issues)**
+
+> [!IMPORTANT]
+> **AI-assisted development**
+>
+> Mustard is built with AI assistance. AI tools help with development, while people guide the project, review changes, test behavior and fix bugs. Pull requests are welcome.
+
+**Early work.** It runs, it is tested against a stand-in AI server, and parts of it have not met a real one yet. Issues and pull requests are welcome.
 
 ![Home, Chat and Voice on the Mac](pictures/1-overview/01-home-chat-voice-mac.jpg)
 ![Home, Chat and Voice on Android](pictures/1-overview/02-home-chat-voice-android.jpg)

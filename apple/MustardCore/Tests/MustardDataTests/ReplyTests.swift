@@ -56,10 +56,25 @@ final class Seen: @unchecked Sendable {
     #expect(body["model"] as? String == "free/echo" && (last["headers"] as? [String: String])?["authorization"] == nil)
   }
 
+  @Test func anyOpenAiStyleServiceWorksWithItsKey() async throws {
+    let keyed = server.url.appending(path: "keyed/v1")
+    let models = try await ServiceProvider(id: "nvidia", key: "test-key", base: keyed).models()
+    #expect(models.contains { $0.choice == ModelChoice("nvidia", "maker/echo") && $0.name == "echo" })
+    #expect(!models.contains { $0.choice.model.contains("embed") })
+    for (key, model, code) in [("test-key", "maker/echo", nil), ("nope", "maker/echo", "AI-02"), ("test-key", "maker/pay", "AI-10")] as [(String, String, String?)] {
+      let one = try newStore(), choice = ModelChoice("nvidia", model)
+      let turn = try one.send(chat: nil, text: "Water the tomatoes", draft: "new", choice: choice)
+      await Replier(store: one) { _ in ServiceProvider(id: "nvidia", key: key, base: keyed) }.answer(turn, choices: [choice], settings: ReplySettings()) { _ in }
+      let said = try #require(try one.message(turn.replyID))
+      #expect(said.error == code, "\(model) with \(key)")
+      if code == nil { #expect(said.body.contains("Water the tomatoes")) }
+    }
+  }
+
   @Test func theModelListsLeaveOutWhatCannotChat() async throws {
     let g = try await GeminiProvider(key: "test-key", base: server.url).models()
-    #expect(g.count == 6 && g.allSatisfy { !$0.choice.model.contains("embedding") })
-    #expect(try await OmniRouteProvider(base: server.url).models().count == 6)
+    #expect(g.count == 7 && g.allSatisfy { !$0.choice.model.contains("embedding") })
+    #expect(try await OmniRouteProvider(base: server.url).models().count == 7)
     await #expect(throws: ReplyError.badKey) { try await GeminiProvider(key: "wrong", base: server.url).models() }
     await #expect(throws: ReplyError.unreachable) { try await OmniRouteProvider(base: URL(string: "http://127.0.0.1:1")!).models() }
     // Plain HTTP is only for this Mac.

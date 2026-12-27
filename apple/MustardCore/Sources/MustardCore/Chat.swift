@@ -47,13 +47,14 @@ public struct ReplyError: Error, Equatable, Sendable {
   public init(_ code: String) { self.code = code }
 
   public static let unreachable = ReplyError("AI-01"), badKey = ReplyError("AI-02"), cutOff = ReplyError("AI-03"), tooMany = ReplyError("AI-04")
-  public static let providerTrouble = ReplyError("AI-05"), tooLarge = ReplyError("AI-06"), noSuchModel = ReplyError("AI-07"), refused = ReplyError("AI-08"), cannotReadFile = ReplyError("AI-09")
+  public static let providerTrouble = ReplyError("AI-05"), tooLarge = ReplyError("AI-06"), noSuchModel = ReplyError("AI-07"), refused = ReplyError("AI-08"), cannotReadFile = ReplyError("AI-09"), needsPayment = ReplyError("AI-10")
 
   public static func http(_ status: Int, body: String) -> ReplyError {
     let said = body.lowercased()
     if said.contains("api key") || said.contains("api_key") { return .badKey }
     switch status {
     case 401, 403: return .badKey
+    case 402: return .needsPayment
     case 404: return .noSuchModel
     case 413: return .tooLarge
     case 429: return .tooMany
@@ -92,7 +93,7 @@ public enum Gemini {
 
 /// The OpenAI shape, which OmniRoute speaks.
 public enum OpenAI {
-  public static func body(model: String, turns: [ChatTurn], settings: ReplySettings) throws -> [String: Any] {
+  public static func body(model: String, turns: [ChatTurn], settings: ReplySettings, usage: Bool = true) throws -> [String: Any] {
     var messages: [[String: Any]] = []
     for t in turns {
       var words: [String] = []
@@ -108,7 +109,9 @@ public enum OpenAI {
       let content: Any = images.isEmpty ? text : images + (text.isEmpty ? [] : [["type": "text", "text": text]])
       messages.append(["role": t.fromUser ? "user" : "assistant", "content": content])
     }
-    var body: [String: Any] = ["model": model, "messages": messages, "stream": true, "stream_options": ["include_usage": true]]
+    var body: [String: Any] = ["model": model, "messages": messages, "stream": true]
+    // Some services refuse a field they do not know, so it is only asked of OmniRoute, which does.
+    if usage { body["stream_options"] = ["include_usage": true] }
     if let m = settings.maxTokens { body["max_tokens"] = m }
     return body
   }

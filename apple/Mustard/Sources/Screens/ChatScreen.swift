@@ -139,7 +139,8 @@ struct ContextPanel: View {
     switch c.provider {
     case "gemini": return "What you write, this chat and its files go to Google."
     case "omniroute": return "What you write and this chat go through OmniRoute on this Mac to the provider it picks."
-    default: return "It stays on this Mac."
+    case "apple": return "It stays on this Mac."
+    default: return "What you write and this chat go to \(app.session.serviceName(c.provider))."
     }
   }
   var body: some View {

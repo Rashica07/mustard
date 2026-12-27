@@ -88,7 +88,7 @@ struct ModelMenu: View {
   let box: Box
   let manage: () -> Void
 
-  static func provider(_ id: String) -> String { id == "gemini" ? "Gemini" : id == "omniroute" ? "OmniRoute" : "Apple on this Mac" }
+  static func provider(_ id: String) -> String { id == "gemini" ? "Gemini" : id == "omniroute" ? "OmniRoute" : id == "apple" ? "Apple on this Mac" : services.first { $0.id == id }?.name ?? id }
 
   var body: some View {
     let session = app.session, current = session.choice(box)

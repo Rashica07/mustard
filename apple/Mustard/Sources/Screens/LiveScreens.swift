@@ -32,6 +32,7 @@ struct LiveModels: View {
     gemini
     omniroute
     apple
+    OtherServices()
     ForEach(grouped(session.models, by: \.choice.provider), id: \.0) { id, models in
       VStack(alignment: .leading, spacing: 0) {
         SectionTitle("\(ModelMenu.provider(id)) models", note: id == "apple" ? "Stays on this Mac" : "Your text leaves this Mac")
@@ -133,6 +134,61 @@ struct LiveModels: View {
   }
 }
 
+/// Services that speak the OpenAI chat format: the connected ones as cards, the rest as a row each to open.
+private struct OtherServices: View {
+  @Environment(AppModel.self) private var app
+  @Environment(\.look) private var look
+  @State private var adding = ""
+  @State private var key = ""
+  @State private var address = ""
+
+  var body: some View {
+    let session = app.session
+    ForEach(services.filter { session.isSetUp($0.id) }) { card($0, titled: true) }
+    let rest = services.filter { !session.isSetUp($0.id) }
+    if !rest.isEmpty {
+      VStack(alignment: .leading, spacing: 8) {
+        SectionTitle("Add a service", note: "Your text goes to them")
+        ForEach(rest) { s in
+          Button { adding = adding == s.id ? "" : s.id; key = ""; address = "" } label: {
+            HStack(spacing: 14) { PixelIcon(.plus).foregroundStyle(look.soft); Text(s.name).type(.body, medium: true); Spacer(minLength: 8); PixelIcon(adding == s.id ? .down : .next, size: 12).foregroundStyle(look.faint) }
+              .padding(.horizontal, 16).padding(.vertical, 12).panel().contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          if adding == s.id { card(s, titled: false) }
+        }
+      }
+    }
+  }
+
+  private func card(_ s: Service, titled: Bool) -> some View {
+    let session = app.session
+    let link = session.states[s.id]?.link ?? .notSetUp
+    let words = switch link {
+    case .notSetUp: "Not connected"
+    case .checking: "Saved, not checked"
+    case .connected: s.publicList ? "Key saved, tried when you send" : "Connected"
+    case .failed(let code): "\(errorCopies[code]?.title ?? "It did not answer") (\(code))"
+    }
+    return VStack(alignment: .leading, spacing: 12) {
+      HStack { if titled { Text(s.name).type(.title).accessibilityAddTraits(.isHeader) }; Spacer(minLength: 12); HStack(spacing: 8) { LitPixel(on: link == .connected); Text(words).type(.small, medium: true) }.accessibilityElement(children: .combine) }
+      Text("What you write goes to \(s.name). On a free plan, do not send personal information.").type(.small).foregroundStyle(look.soft).fixedSize(horizontal: false, vertical: true)
+      if session.isSetUp(s.id) {
+        HStack(spacing: 8) { Spacer(minLength: 8); ActionButton("Check again", icon: .retry) { Task { await session.check(s.id) } }.accessibilityLabel("Check \(s.name) again"); ActionButton("Remove key", kind: .danger) { session.disconnect(service: s.id) }.accessibilityLabel("Remove the \(s.name) key") }
+      } else {
+        HStack(spacing: 8) {
+          if s.id == "other" { Field(label: "Address, ending in /v1", text: $address) }
+          Field(label: "Paste your \(s.name) key", text: $key, secret: true)
+          ActionButton("Save", icon: .check, kind: .primary) { session.connect(service: s.id, key: key, address: address); key = ""; address = "" }
+            .disabled(s.id == "other" ? address.isEmpty : key.isEmpty).accessibilityLabel("Save the \(s.name) key")
+        }
+        Text("\(s.keyHint). It is kept in the Keychain and goes only to that service.").type(.caption).foregroundStyle(look.faint)
+      }
+    }
+    .padding(16).panel()
+  }
+}
+
 struct LivePrivacy: View {
   @Environment(AppModel.self) private var app
   @Environment(\.look) private var look
@@ -141,7 +197,7 @@ struct LivePrivacy: View {
   var body: some View {
     let session = app.session, count = session.counts()
     // Apple's model is not listed: nothing is sent anywhere for it.
-    let goes = [session.isSetUp("gemini") ? "Google" : nil, session.isSetUp("omniroute") ? "OmniRoute's providers" : nil].compactMap { $0 }.joined(separator: ", ")
+    let goes = ([session.isSetUp("gemini") ? "Google" : nil, session.isSetUp("omniroute") ? "OmniRoute's providers" : nil].compactMap { $0 } + services.filter { session.isSetUp($0.id) }.map(\.name)).joined(separator: ", ")
     PrivacyTable(rows: [(.chat, "Chats", "This Mac, encrypted", goes.isEmpty ? "Nobody" : goes), (.document, "Added files", "This Mac, encrypted", goes.isEmpty ? "Nobody" : goes), (.lock, "Keys", "Keychain", "Only their own provider"), (.activity, "Statistics", "Not collected", "Nobody")])
     Text("A chat is sent only when you press Send, to the model shown beside the box. Nothing is sent in the background.").type(.small).foregroundStyle(look.soft).fixedSize(horizontal: false, vertical: true)
     let files = (try? session.store?.sentFiles()) ?? []

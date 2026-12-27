@@ -30,15 +30,16 @@ A personal AI app for Mac and Android that keeps your chats on your own devices,
 | Gemini | yes | yes |
 | Apple's on-device model (no key, nothing leaves the Mac) | yes | — |
 | OmniRoute | yes | — |
+| NVIDIA, Groq, OpenRouter, opencode, OpenAI, Mistral, DeepSeek, or another service with the OpenAI chat format | yes | yes |
 
 ## What does not work yet
 
 - **Gemini:** replies failed on a real phone for a reason not yet found. The tests use a stand-in server (`tools/fake_provider.py`).
-- **OmniRoute** has not been tried against a real server.
+- **OmniRoute** and the other services above are tested against a stand-in server only, not yet against the real ones.
 - **Backups** are meant to open on either app, but a Mac-to-Android restore has not been tested.
 - **Voice, memory, projects, sync and tools** are designed screens only. They say so in the app.
 
-The next big piece is using **any AI service** (Groq, OpenRouter, Claude, n8n, a pasted `curl` command) with a simple picker. See the issues.
+Next: a simple picker with icons, Claude, n8n, and a pasted `curl` command. See the issues.
 
 ## Build it
 

@@ -17,7 +17,7 @@ import SwiftUI
     guard part != nil else { return .standard }
     if part == 1 { try? FileManager.default.removeItem(at: folder) }
     let server = value("--provider-url").flatMap(URL.init(string:)) ?? URL(string: "http://127.0.0.1:1")!
-    return SessionSetup(folder: folder, secrets: Keychain(service: suite), gemini: server, omniroute: server)
+    return SessionSetup(folder: folder, secrets: Keychain(service: suite), gemini: server, omniroute: server, services: server)
   }()
   static var store: UserDefaults? { part == nil ? .standard : UserDefaults(suiteName: suite) }
   private static var failed = 0, passed = 0
@@ -118,6 +118,16 @@ import SwiftUI
       app.session.useApple(false); await settle()
       check("and can be switched off again", !app.session.isSetUp("apple"))
     }
+
+    app.session.connect(service: "nvidia", key: "test-key")
+    await until { app.session.chosen?.provider == "nvidia" }
+    check("another service connects with its key and takes over", app.session.states["nvidia"]?.link == .connected)
+    app.session.use(ModelChoice("nvidia", "maker/echo"), in: .main)
+    await write("ask the other one"); await press("Send")
+    await until { app.session.running.isEmpty && app.session.messages(.main).last?.state == .done }
+    check("and it answers", app.session.messages(.main).last?.provider == "nvidia" && app.session.messages(.main).last?.body.contains("ask the other one") == true)
+    app.session.disconnect(service: "nvidia"); await settle()
+    check("and can be removed again", !app.session.isSetUp("nvidia") && app.session.chosen?.provider != "nvidia")
 
     app.session.use(ModelChoice("gemini", "gemini-limit"), in: .main)
     await write("too much"); await press("Send"); await until { app.session.running.isEmpty }

@@ -23,6 +23,8 @@ struct SessionSetup: Sendable {
   var secrets: any Secrets
   var gemini = GeminiProvider.address
   var omniroute: URL?
+  /// Tests reach every OpenAI-style service here.
+  var services: URL?
 
   static var standard: SessionSetup {
     let id = Bundle.main.bundleIdentifier ?? "com.kiqa.mustard"
@@ -49,7 +51,7 @@ struct SessionSetup: Sendable {
   @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
   @ObservationIgnored private var saving: [String: Task<Void, Never>] = [:]
 
-  private(set) var states: [String: ProviderState] = ["gemini": ProviderState(), "omniroute": ProviderState(), "apple": ProviderState()]
+  private(set) var states: [String: ProviderState] = [:]
   private(set) var models: [ModelInfo] = []
   private(set) var chosen: ModelChoice?
   /// Used for the next message only.
@@ -75,7 +77,7 @@ struct SessionSetup: Sendable {
     guard let store else { return }
     chosen = kept("model"); reply = kept("reply") ?? ReplySettings(); fallback = kept("fallback") ?? Fallback(); models = kept("models") ?? []
     paths = [:]; texts = [:]; files = [:]; mainChat = nil; quickChat = nil; once = nil
-    for p in ["gemini", "omniroute", "apple"] { states[p] = ProviderState(link: isSetUp(p) ? (models.contains { $0.choice.provider == p } ? .connected : .checking) : .notSetUp) }
+    for p in ["gemini", "omniroute", "apple"] + services.map(\.id) { states[p] = ProviderState(link: isSetUp(p) ? (models.contains { $0.choice.provider == p } ? .connected : .checking) : .notSetUp) }
     // The chat that was open last comes back.
     mainChat = (try? store.setting("open")).flatMap { id in (try? store.chat(id)) != nil ? id : nil }
     refresh()
@@ -287,14 +289,20 @@ struct SessionSetup: Sendable {
 
   private func provider(_ setup: SessionSetup) -> @Sendable (String) throws -> any Provider {
     let base = omnirouteAddress
-    return { [secrets = setup.secrets, gemini = setup.gemini] name in
+    let other = (try? store?.setting("conn.other.url")) ?? ""
+    return { [secrets = setup.secrets, gemini = setup.gemini, test = setup.services] name in
       switch name {
       case "gemini":
         guard let key = try secrets.get("gemini-key") else { throw ReplyError.badKey }
         return GeminiProvider(key: key, base: gemini)
       case "omniroute": return OmniRouteProvider(key: try secrets.get("omniroute-key"), base: base)
       case "apple": return AppleProvider()
-      default: throw ReplyError.noSuchModel
+      default:
+        guard let service = services.first(where: { $0.id == name }) else { throw ReplyError.noSuchModel }
+        let key = try secrets.get(name + "-key")
+        guard let address = test?.appending(path: "keyed/v1") ?? URL(string: name == "other" ? other : service.url) else { throw ReplyError.unreachable }
+        if key == nil && name != "other" { throw ReplyError.badKey }
+        return ServiceProvider(id: name, key: key, base: address, skip: service.skip)
       }
     }
   }
@@ -306,8 +314,36 @@ struct SessionSetup: Sendable {
     case "gemini": (try? setup?.secrets.get("gemini-key")) != nil
     case "omniroute": (try? store?.setting("omniroute.on")) == "1"
     case "apple": (try? store?.setting("apple.on")) == "1" && AppleProvider.unavailable == nil
-    default: false
+    case "other": (try? store?.setting("conn.other.url")) != nil
+    default: (try? setup?.secrets.get(name + "-key")) != nil
     }
+  }
+
+  func serviceName(_ id: String) -> String {
+    switch id {
+    case "gemini": "Gemini"
+    case "omniroute": "OmniRoute"
+    case "apple": "Apple on this Mac"
+    default: services.first { $0.id == id }?.name ?? id
+    }
+  }
+  /// The key goes to the Keychain and nowhere else. A newly connected service becomes the one that answers.
+  func connect(service id: String, key: String, address: String = "") {
+    let k = key.trimmingCharacters(in: .whitespacesAndNewlines), a = address.trimmingCharacters(in: .whitespacesAndNewlines)
+    if id == "other" ? a.isEmpty : k.isEmpty { return }
+    do { try setup?.secrets.set(id + "-key", k.isEmpty ? nil : k) } catch { note = "The Keychain did not take the key."; return }
+    if id == "other" { attempt { try $0.set("conn.other.url", a) } }
+    Task { await check(id, makeStandard: true) }
+  }
+  func disconnect(service id: String) {
+    do { try setup?.secrets.set(id + "-key", nil) } catch { note = "The key could not be removed."; return }
+    if id == "other" { attempt { try $0.set("conn.other.url", nil) } }
+    forget(id)
+  }
+  /// The model a service starts with.
+  private func preferred(_ id: String, in list: [ModelInfo]) -> ModelChoice? {
+    let want = id == "gemini" ? "flash-latest" : services.first { $0.id == id }?.prefer ?? ""
+    return (list.first { !want.isEmpty && $0.choice.model.contains(want) } ?? list.first { id == "gemini" && $0.choice.model.contains("flash") } ?? list.first)?.choice
   }
   /// At least one model can be asked.
   var connected: Bool { chosen.map { isSetUp($0.provider) } ?? false }
@@ -345,7 +381,7 @@ struct SessionSetup: Sendable {
   }
 
   /// Asks a provider which models it has. No chat text is sent.
-  func check(_ name: String) async {
+  func check(_ name: String, makeStandard: Bool = false) async {
     guard let setup, isSetUp(name) else { states[name] = ProviderState(); return }
     states[name] = ProviderState(link: .checking)
     do {
@@ -354,7 +390,11 @@ struct SessionSetup: Sendable {
       keep("models", models)
       states[name] = ProviderState(link: .connected)
       try? store?.solve(provider: name)
-      if chosen == nil || !models.contains(where: { $0.choice == chosen }) { use((list.first { $0.choice.model.contains("flash") } ?? list.first)?.choice) }
+      if makeStandard && !list.isEmpty {
+        use(preferred(name, in: list))
+        // The open chat follows too, also if a model was picked for it before.
+        if let id = mainChat { attempt { try $0.setModel(chat: id, nil) } }
+      } else if chosen == nil || !models.contains(where: { $0.choice == chosen }) { use(preferred(name, in: list)) }
     } catch {
       let code = (error as? ReplyError)?.code ?? "AI-05"
       states[name] = ProviderState(link: .failed(code))
@@ -451,7 +491,7 @@ struct SessionSetup: Sendable {
     await halt(Array(tasks.keys))
     saving.values.forEach { $0.cancel() }; saving = [:]
     attempt { try $0.deleteEverything() }
-    for k in ["gemini-key", "omniroute-key", "recovery-code"] { try? setup?.secrets.set(k, nil) }
+    for k in ["gemini-key", "omniroute-key", "recovery-code"] + services.map({ $0.id + "-key" }) { try? setup?.secrets.set(k, nil) }
     defaults?.removeObject(forKey: "backups"); backups = []
     load()
   }

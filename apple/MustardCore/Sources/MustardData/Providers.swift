@@ -119,3 +119,22 @@ public struct OmniRouteProvider: Provider {
     HTTP.stream(.openai) { [headers, base] in try HTTP.request(base, "/v1/chat/completions", headers: headers, body: OpenAI.body(model: model, turns: turns, settings: settings)) }
   }
 }
+
+/// Any service that speaks the OpenAI chat format. `base` ends before /models and /chat/completions.
+public struct ServiceProvider: Provider {
+  let id: String, key: String?, base: URL, skip: String
+  public init(id: String, key: String?, base: URL, skip: String = "") { self.id = id; self.key = key; self.base = base; self.skip = skip }
+
+  private var headers: [String: String] { key.map { ["Authorization": "Bearer \($0)"] } ?? [:] }
+
+  public func models() async throws -> [ModelInfo] {
+    let left = try Regex([notChatModels, skip].filter { !$0.isEmpty }.joined(separator: "|")).ignoresCase()
+    let j = try await HTTP.json(HTTP.request(base, "/models", headers: headers))
+    return (j["data"] as? [[String: Any]] ?? []).compactMap { $0["id"] as? String }.filter { $0.firstMatch(of: left) == nil }.sorted()
+      .map { ModelInfo(ModelChoice(id, $0), name: String($0.split(separator: "/").last ?? Substring($0)), images: true, documents: false) }
+  }
+
+  public func reply(model: String, turns: [ChatTurn], settings: ReplySettings) -> AsyncThrowingStream<ReplyEvent, any Error> {
+    HTTP.stream(.openai) { [headers, base] in try HTTP.request(base, "/chat/completions", headers: headers, body: OpenAI.body(model: model, turns: turns, settings: settings, usage: false)) }
+  }
+}

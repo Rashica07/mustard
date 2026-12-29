@@ -3,6 +3,7 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/github/license/Rashica07/mustard)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Rashica07/mustard?include_prereleases)](https://github.com/Rashica07/mustard/releases)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+[![Donate on Patreon](donate.svg)](https://www.patreon.com/Rashica07)
 
 A personal AI app for Mac and Android that keeps your chats on your own devices, encrypted.
 
